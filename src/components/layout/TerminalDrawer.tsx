@@ -18,6 +18,7 @@ const ROUTES: RouteEntry[] = [
   { path: "/lab", description: "Lab — Chaos simulator & DuckDB-Wasm SQL tuner" },
   { path: "/now", description: "Now — Current focus, reading & priorities" },
   { path: "/uses", description: "Uses — Workstation hardware & self-hosted stack" },
+  { path: "/status", description: "Status — Live runtime health & system telemetry" },
 ];
 
 const BASE_COMMANDS = [

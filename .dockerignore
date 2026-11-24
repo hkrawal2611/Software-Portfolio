@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+.agent
+deploy
+*.log
+.env*
+README.md
+

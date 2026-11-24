@@ -12,6 +12,13 @@ export function Footer() {
 
         <div className="flex items-center gap-5 text-zinc-400">
           <Link
+            href="/status"
+            className="inline-flex items-center gap-1.5 hover:text-zinc-100 transition-colors"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            <span>Status</span>
+          </Link>
+          <Link
             href="https://github.com"
             target="_blank"
             rel="noopener noreferrer"

@@ -1,0 +1,20 @@
+:80 {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "DENY"
+		-Server
+	}
+
+	reverse_proxy portfolio:3000
+}
+
+# Production HTTPS with automatic Let's Encrypt TLS (replace with your domain and remove :80 block):
+# yourdomain.dev {
+# 	encode zstd gzip
+# 	header { X-Content-Type-Options "nosniff"; Referrer-Policy "strict-origin-when-cross-origin"; X-Frame-Options "DENY" }
+# 	reverse_proxy portfolio:3000
+# }
+
