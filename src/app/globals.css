@@ -41,3 +41,48 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #3f3f46;
 }
+
+/* Obsidian Editorial overrides for @xyflow/react */
+.react-flow {
+  --xy-background-color: #09090b;
+  --xy-node-background-color: transparent;
+  --xy-node-border: none;
+  --xy-node-boxshadow-hover: none;
+  --xy-node-boxshadow-selected: none;
+}
+
+.react-flow__controls {
+  background-color: #111113 !important;
+  border: 1px solid #27272a !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+
+.react-flow__controls-button {
+  background-color: #111113 !important;
+  border-bottom: 1px solid #27272a !important;
+  color: #a1a1aa !important;
+  fill: #a1a1aa !important;
+}
+
+.react-flow__controls-button:hover {
+  background-color: #18181b !important;
+  color: #fafafa !important;
+  fill: #fafafa !important;
+}
+
+.react-flow__controls-button:last-child {
+  border-bottom: none !important;
+}
+
+.react-flow__attribution {
+  background: transparent !important;
+  color: #52525b !important;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 10px !important;
+}
+
+.react-flow__attribution a {
+  color: #71717a !important;
+}

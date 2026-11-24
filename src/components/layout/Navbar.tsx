@@ -43,37 +43,50 @@ export function Navbar() {
           <span>harsh</span>
         </Link>
 
-        {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-1" aria-label="Main Navigation">
-          {navItems.map((item) => {
-            const active = isActive(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "px-3 py-1.5 text-xs font-medium rounded-md transition-colors",
-                  active
-                    ? "text-zinc-100 bg-zinc-800/50"
-                    : "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/30"
-                )}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
+        {/* Desktop Nav + Terminal Shortcut */}
+        <div className="flex items-center gap-2">
+          <nav className="hidden md:flex items-center gap-1" aria-label="Main Navigation">
+            {navItems.map((item) => {
+              const active = isActive(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "px-3 py-1.5 text-xs font-medium rounded-md transition-colors",
+                    active
+                      ? "text-zinc-100 bg-zinc-800/50"
+                      : "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/30"
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
 
-        {/* Mobile Menu Toggle */}
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden inline-flex items-center justify-center p-2 rounded-md text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/50 transition-colors focus:outline-none"
-          aria-expanded={mobileMenuOpen}
-          aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-        >
-          {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-        </button>
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent("harsh:toggle-terminal"))}
+            aria-label="Open interactive terminal CLI"
+            title="Open terminal (Cmd+K / ~)"
+            className="inline-flex items-center gap-1 px-2 py-1 rounded border border-zinc-800 bg-[#111113] hover:border-zinc-700 font-mono text-[11px] text-zinc-400 hover:text-zinc-100 transition-colors focus:outline-none"
+          >
+            <span className="text-emerald-500">&gt;_</span>
+            <span>&#8984;K</span>
+          </button>
+
+          {/* Mobile Menu Toggle */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="md:hidden inline-flex items-center justify-center p-2 rounded-md text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/50 transition-colors focus:outline-none"
+            aria-expanded={mobileMenuOpen}
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+          >
+            {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Nav Dropdown */}

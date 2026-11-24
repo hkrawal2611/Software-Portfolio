@@ -10,6 +10,8 @@
     "sync:activity": "node scripts/sync-activity.mjs"
   },
   "dependencies": {
+    "@duckdb/duckdb-wasm": "^1.33.1-dev57.0",
+    "@xyflow/react": "^13.0.3",
     "clsx": "^2.1.1",
     "gray-matter": "^4.0.3",
     "highlight.js": "^11.12.0",
