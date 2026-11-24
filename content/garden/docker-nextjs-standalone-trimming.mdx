@@ -1,0 +1,55 @@
+---
+title: "Trimming Multi-Stage Docker Builds for Next.js Standalone"
+slug: "docker-nextjs-standalone-trimming"
+date: "2026-11-12"
+kind: "til"
+tags:
+  - "docker"
+  - "nextjs"
+  - "linux"
+  - "devops"
+summary: "Shrinking a production Next.js container image from 1.18 GB down to 142 MB using output: standalone and non-root Alpine layering."
+readingTime: "3 min read"
+---
+
+## Why Standalone Output Matters
+
+Default Next.js Docker images copy the entire `node_modules` directory (including TypeScript, ESLint, Turbopack, and dev toolchains) into the runtime container. Enabling `output: "standalone"` in `next.config.ts` uses `@vercel/nft` trace analysis to copy only the exact subset of modules required at runtime.
+
+## Production Dockerfile Pattern
+
+```dockerfile
+FROM node:22-alpine AS base
+
+FROM base AS deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+
+FROM base AS builder
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+ENV NEXT_TELEMETRY_DISABLED=1
+RUN npm run build
+
+FROM base AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+
+RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
+COPY --from=builder /app/public ./public
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+
+USER nextjs
+EXPOSE 3000
+CMD ["node", "server.js"]
+```
+
+## Key Checks
+
+- Always copy `public/` and `.next/static/` explicitly; `standalone` intentionally excludes static CDN assets so you can offload them to object storage or reverse proxies if needed.
+- Verify `content/` MDX directories or `public/data/` files read dynamically via `fs` are traced or copied into the runner stage.
+

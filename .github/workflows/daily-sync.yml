@@ -1,0 +1,42 @@
+name: Daily Activity Sync
+
+on:
+  schedule:
+    - cron: "55 23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run activity sync
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_PAT || github.token }}
+          GITHUB_USERNAME: ${{ vars.GITHUB_USERNAME || github.repository_owner }}
+          LEETCODE_USERNAME: ${{ vars.LEETCODE_USERNAME }}
+        run: npm run sync:activity
+
+      - name: Commit updated activity dataset
+        run: |
+          if git diff --quiet public/data/activity.json; then
+            echo "No changes to public/data/activity.json."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/activity.json
+          git commit -m "chore(activity): sync daily telemetry"
+          git push
+

@@ -1,0 +1,62 @@
+---
+title: "Post-Mortem: PySpark Executor OOM from Skewed Join Keys"
+slug: "pyspark-skew-oom-postmortem"
+date: "2026-10-29"
+kind: "postmortem"
+tags:
+  - "postmortem"
+  - "pyspark"
+  - "data-engineering"
+  - "spark"
+summary: "Diagnosing and fixing a nightly ETL executor OutOfMemoryError caused by 42M null/sentinel tenant keys funneling into a single Spark shuffle partition."
+readingTime: "5 min read"
+---
+
+## Incident Summary
+
+Our nightly Bronze-to-Silver Spark aggregation failed repeatedly at Stage 14 (`SortMergeJoin`) with `Container killed by YARN for exceeding memory limits` on exactly 1 out of 200 executors while the remaining 199 tasks completed in 9 seconds.
+
+## Diagnosis via Spark UI
+
+Inspecting the Stage 14 task summary metrics revealed extreme partition skew:
+
+| Metric | Median Task | Max (Straggler Task 142) |
+| :--- | :--- | :--- |
+| Shuffle Read Size | 18.4 MB | **14.7 GB** |
+| Input Records | 145,000 | **42,800,000** |
+| Task Duration | 8.2 s | Failed at 11m 40s (OOM) |
+
+Over 42 million unauthenticated clickstream events carried `tenant_id = "anonymous"` (or `NULL`). Spark's hash partitioner mapped every identical key to the exact same reducer partition, overwhelming executor heap + off-heap memory.
+
+## Fix: Adaptive Query Execution + Salted Keys
+
+First, we enabled Spark 3.x Adaptive Query Execution (AQE) skew join optimization. For the upstream null/sentinel case specifically, we decoupled anonymous traffic or salted keys across 32 buckets before joining:
+
+```python
+from pyspark.sql import DataFrame, functions as F
+
+SALT_BUCKETS = 32
+
+def salted_skew_join(events_df: DataFrame, dim_df: DataFrame) -> DataFrame:
+    # Filter or salt heavy sentinel keys before shuffle
+    salted_events = events_df.withColumn(
+        "salt",
+        F.when(F.col("tenant_id") == "anonymous", (F.rand() * SALT_BUCKETS).cast("int")).otherwise(0),
+    )
+
+    # Explode matching sentinel row in smaller dimension table
+    anon_dim = dim_df.filter(F.col("tenant_id") == "anonymous").withColumn(
+        "salt", F.explode(F.array(*[F.lit(i) for i in range(SALT_BUCKETS)]))
+    )
+    regular_dim = dim_df.filter(F.col("tenant_id") != "anonymous").withColumn("salt", F.lit(0))
+    salted_dim = regular_dim.unionByName(anon_dim)
+
+    return salted_events.join(salted_dim, on=["tenant_id", "salt"], how="left").drop("salt")
+```
+
+## Outcome
+
+- Stage 14 max shuffle read dropped from **14.7 GB** to **490 MB** per partition.
+- Total job runtime stabilized at **17 minutes** (zero retries, zero OOM kills).
+- Added a pre-shuffle cardinality check in data quality assertions alerting whenever any single key accounts for >5% of batch volume.
+

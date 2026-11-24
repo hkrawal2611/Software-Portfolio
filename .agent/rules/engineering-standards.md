@@ -22,7 +22,12 @@ Strict development, architecture, and verification guidelines for the portfolio.
   - `npm run build`
 - All lint warnings and build errors must be resolved prior to finalizing work.
 
-## 5. Output Standard: Execution Summary
+## 5. Next.js 16 Cache Components
+- **Local Data & MDX Caching**: When reading local files/MDX in Server Components or `generateMetadata`, apply `"use cache"` at the component/function level.
+- **No Deprecated Segment Configs**: Never export deprecated route segment configs (`dynamic`, `revalidate`, `fetchCache`, `dynamicParams`).
+- **Concrete Static Params**: Every dynamic route using `generateStaticParams` must return at least one concrete param.
+
+## 6. Output Standard: Execution Summary
 Every task or phase must conclude with a structured **Execution Summary** detailing:
 - **Files Created/Modified**: List of all touched file paths.
 - **Installed Packages**: Newly added packages (production / dev).

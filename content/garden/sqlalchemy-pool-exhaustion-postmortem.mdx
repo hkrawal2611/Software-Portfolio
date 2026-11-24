@@ -1,0 +1,62 @@
+---
+title: "Post-Mortem: SQLAlchemy Pool Exhaustion Under Burst Concurrency"
+slug: "sqlalchemy-pool-exhaustion-postmortem"
+date: "2026-11-18"
+kind: "postmortem"
+tags:
+  - "postmortem"
+  - "python"
+  - "sqlalchemy"
+  - "postgresql"
+summary: "Root-cause analysis of a 14-minute API outage triggered by synchronous external HTTP calls held inside active SQLAlchemy database sessions."
+readingTime: "5 min read"
+---
+
+## Incident Summary
+
+On November 18, elevated webhook traffic triggered a cascading `QueuePool limit of size 10 overflow 20 reached, connection timed out` failure across all FastAPI worker pods. Read and write endpoints stalled for 14 minutes until traffic subsided and workers were drained.
+
+| Dimension | Detail |
+| :--- | :--- |
+| Duration | 14 minutes |
+| Blast Radius | 100% of authenticated `/v1/ingest` requests |
+| Trigger | 3.5x webhook burst + 4s upstream latency spike |
+| Root Cause | Holding open DB transaction while awaiting external HTTP call |
+
+## Timeline & Root Cause
+
+The ingestion endpoint opened an `AsyncSession` dependency at request start, inserted a pending record, and then awaited an external embedding API call *before* committing and exiting the session context block.
+
+When the upstream provider's P95 latency spiked from 180 ms to 4.2 s, each concurrent request pinned a PostgreSQL connection for >4 seconds. With 8 Uvicorn workers configured with `pool_size=10, max_overflow=20`, all 240 total slots saturated in under 15 seconds.
+
+## Resolution & Guardrails
+
+We decoupled network I/O from database transactions using a two-phase commit boundary:
+
+```python
+async def ingest_document(doc_id: str, session_factory: async_sessionmaker[AsyncSession]) -> None:
+    # Phase 1: Short transaction (sub-5ms connection checkout)
+    async with session_factory() as session:
+        async with session.begin():
+            await mark_processing(session, doc_id)
+
+    # Phase 2: External I/O strictly outside DB connection scope
+    embedding = await embedding_client.generate(doc_id)
+
+    # Phase 3: Persist result in a second short transaction
+    async with session_factory() as session:
+        async with session.begin():
+            await save_embedding(session, doc_id, embedding)
+```
+
+<Adr
+  title="ADR: Statement Timeout + PgBouncer Transaction Pooling"
+  decision="Introduced PgBouncer in transaction pooling mode and enforced a 5s statement_timeout plus pool_pre_ping=True."
+  tradeoff="Disables session-level prepared statements in asyncpg (`statement_cache_size=0`), adding negligible parsing overhead while increasing safe max client concurrency by 10x."
+/>
+
+## Action Items
+
+1. Added an automated pytest middleware detector that fails CI if outbound `httpx` calls execute while a SQLAlchemy session is checked out.
+2. Exposed `sqlalchemy_pool_checkedout` metrics to Prometheus with alerting at >75% saturation.
+

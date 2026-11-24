@@ -1,6 +1,7 @@
 import fs from "fs/promises";
 import path from "path";
 import matter from "gray-matter";
+import type { GardenKind } from "@/types/activity";
 
 export interface ProjectFrontmatter {
   title: string;
@@ -25,8 +26,81 @@ export interface PageFrontmatter {
   [key: string]: unknown;
 }
 
+export interface GardenFrontmatter {
+  title: string;
+  slug: string;
+  date: string;
+  kind: GardenKind;
+  tags: string[];
+  summary: string;
+  readingTime: string;
+}
+
 const PROJECTS_PATH = path.join(process.cwd(), "content", "projects");
 const PAGES_PATH = path.join(process.cwd(), "content", "pages");
+const GARDEN_PATH = path.join(process.cwd(), "content", "garden");
+
+function asString(value: unknown, fallback = ""): string {
+  return typeof value === "string" ? value : fallback;
+}
+
+function asOptionalString(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim().length > 0 ? value : undefined;
+}
+
+function asStringArray(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === "string");
+}
+
+function asGardenKind(value: unknown): GardenKind {
+  if (value === "til" || value === "postmortem" || value === "note") {
+    return value;
+  }
+  return "note";
+}
+
+function estimateReadingTime(content: string): string {
+  const words = content.trim().split(/\s+/).filter(Boolean).length;
+  const minutes = Math.max(1, Math.ceil(words / 220));
+  return `${minutes} min read`;
+}
+
+function parseProjectFrontmatter(
+  data: Record<string, unknown>,
+  fallbackSlug: string
+): ProjectFrontmatter {
+  return {
+    title: asString(data.title, fallbackSlug),
+    slug: asString(data.slug, fallbackSlug),
+    date: asString(data.date),
+    featured: Boolean(data.featured),
+    status: asString(data.status, "Active"),
+    summary: asString(data.summary),
+    recruiterImpact: asString(data.recruiterImpact),
+    architectureNote: asString(data.architectureNote),
+    metrics: asStringArray(data.metrics),
+    stack: asStringArray(data.stack),
+    repoUrl: asOptionalString(data.repoUrl),
+    liveUrl: asOptionalString(data.liveUrl),
+  };
+}
+
+function parseGardenFrontmatter(
+  data: Record<string, unknown>,
+  fallbackSlug: string,
+  content: string
+): GardenFrontmatter {
+  return {
+    title: asString(data.title, fallbackSlug),
+    slug: asString(data.slug, fallbackSlug),
+    date: asString(data.date),
+    kind: asGardenKind(data.kind),
+    tags: asStringArray(data.tags),
+    summary: asString(data.summary),
+    readingTime: asString(data.readingTime, estimateReadingTime(content)),
+  };
+}
 
 export async function getAllProjects(): Promise<
   Array<{ frontmatter: ProjectFrontmatter; content: string }>
@@ -41,30 +115,15 @@ export async function getAllProjects(): Promise<
         const source = await fs.readFile(filePath, "utf-8");
         const { data, content } = matter(source);
         const slug = file.replace(/\.mdx$/, "");
-
-        const frontmatter: ProjectFrontmatter = {
-          title: (data.title as string) || slug,
-          slug: (data.slug as string) || slug,
-          date: (data.date as string) || "",
-          featured: Boolean(data.featured),
-          status: (data.status as string) || "Active",
-          summary: (data.summary as string) || "",
-          recruiterImpact: (data.recruiterImpact as string) || "",
-          architectureNote: (data.architectureNote as string) || "",
-          metrics: Array.isArray(data.metrics) ? (data.metrics as string[]) : [],
-          stack: Array.isArray(data.stack) ? (data.stack as string[]) : [],
-          repoUrl: data.repoUrl as string | undefined,
-          liveUrl: data.liveUrl as string | undefined,
+        return {
+          frontmatter: parseProjectFrontmatter(data as Record<string, unknown>, slug),
+          content,
         };
-
-        return { frontmatter, content };
       })
     );
 
-    // Sort by date descending
     return projects.sort((a, b) => (a.frontmatter.date < b.frontmatter.date ? 1 : -1));
   } catch {
-    // If directory doesn't exist yet, return empty list
     return [];
   }
 }
@@ -76,23 +135,10 @@ export async function getProjectBySlug(
     const filePath = path.join(PROJECTS_PATH, `${slug}.mdx`);
     const source = await fs.readFile(filePath, "utf-8");
     const { data, content } = matter(source);
-
-    const frontmatter: ProjectFrontmatter = {
-      title: (data.title as string) || slug,
-      slug: (data.slug as string) || slug,
-      date: (data.date as string) || "",
-      featured: Boolean(data.featured),
-      status: (data.status as string) || "Active",
-      summary: (data.summary as string) || "",
-      recruiterImpact: (data.recruiterImpact as string) || "",
-      architectureNote: (data.architectureNote as string) || "",
-      metrics: Array.isArray(data.metrics) ? (data.metrics as string[]) : [],
-      stack: Array.isArray(data.stack) ? (data.stack as string[]) : [],
-      repoUrl: data.repoUrl as string | undefined,
-      liveUrl: data.liveUrl as string | undefined,
+    return {
+      frontmatter: parseProjectFrontmatter(data as Record<string, unknown>, slug),
+      content,
     };
-
-    return { frontmatter, content };
   } catch {
     return null;
   }
@@ -105,16 +151,59 @@ export async function getPageMdx(
     const filePath = path.join(PAGES_PATH, `${slug}.mdx`);
     const source = await fs.readFile(filePath, "utf-8");
     const { data, content } = matter(source);
+    const record = data as Record<string, unknown>;
 
     const frontmatter: PageFrontmatter = {
-      title: (data.title as string) || slug,
-      slug: (data.slug as string) || slug,
-      lastUpdated: data.lastUpdated as string | undefined,
-      summary: data.summary as string | undefined,
-      ...data,
+      ...record,
+      title: asString(record.title, slug),
+      slug: asString(record.slug, slug),
+      lastUpdated: asOptionalString(record.lastUpdated),
+      summary: asOptionalString(record.summary),
     };
 
     return { frontmatter, content };
+  } catch {
+    return null;
+  }
+}
+
+export async function getAllGardenEntries(): Promise<
+  Array<{ frontmatter: GardenFrontmatter; content: string }>
+> {
+  try {
+    const files = await fs.readdir(GARDEN_PATH);
+    const mdxFiles = files.filter((file) => file.endsWith(".mdx"));
+
+    const entries = await Promise.all(
+      mdxFiles.map(async (file) => {
+        const filePath = path.join(GARDEN_PATH, file);
+        const source = await fs.readFile(filePath, "utf-8");
+        const { data, content } = matter(source);
+        const slug = file.replace(/\.mdx$/, "");
+        return {
+          frontmatter: parseGardenFrontmatter(data as Record<string, unknown>, slug, content),
+          content,
+        };
+      })
+    );
+
+    return entries.sort((a, b) => (a.frontmatter.date < b.frontmatter.date ? 1 : -1));
+  } catch {
+    return [];
+  }
+}
+
+export async function getGardenEntryBySlug(
+  slug: string
+): Promise<{ frontmatter: GardenFrontmatter; content: string } | null> {
+  try {
+    const filePath = path.join(GARDEN_PATH, `${slug}.mdx`);
+    const source = await fs.readFile(filePath, "utf-8");
+    const { data, content } = matter(source);
+    return {
+      frontmatter: parseGardenFrontmatter(data as Record<string, unknown>, slug, content),
+      content,
+    };
   } catch {
     return null;
   }

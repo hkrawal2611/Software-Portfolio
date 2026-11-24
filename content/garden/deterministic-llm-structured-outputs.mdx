@@ -1,0 +1,49 @@
+---
+title: "Deterministic LLM Structured Outputs & Guardrail Circuits"
+slug: "deterministic-llm-structured-outputs"
+date: "2026-11-05"
+kind: "note"
+tags:
+  - "llm"
+  - "architecture"
+  - "python"
+  - "pydantic"
+summary: "Architecture notes on eliminating JSON parsing fragility in agent workflows using constrained decoding, AST validation, and bounded repair loops."
+readingTime: "4 min read"
+---
+
+## The Parsing Fragility Problem
+
+Prompting an LLM with *"Return valid JSON matching this schema"* yields an unacceptable failure rate in production pipelines (typically 2–6% malformed tokens, markdown fence leakage, or subtle enum hallucinations). Down-stream code cannot rely on regex extraction.
+
+## Layered Enforcement Architecture
+
+Reliable structured extraction requires enforcing determinism at three independent layers rather than trusting prompt compliance alone:
+
+1. **Constrained Grammar / Logit Masking (Generation Time)**: Using finite-state machine token masks (`outlines`, `vLLM` guided decoding, or provider native structured outputs) so tokens violating the JSON Schema grammar receive `-inf` logit bias.
+2. **Strict Schema Validation (Boundary Time)**: Validating parsed payloads via `Pydantic v2` with `extra="forbid"` and domain-specific `@model_validator` invariants (e.g., `end_date >= start_date`).
+3. **Bounded Repair Circuits (Recovery Time)**: Feeding exact validation error tracebacks back into a state node with a strict `max_retries = 2` ceiling before escalating to a deterministic fallback.
+
+```python
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+class QueryPlan(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    target_tables: list[str] = Field(..., min_length=1, max_length=5)
+    estimated_rows: int = Field(..., ge=0)
+    read_only: bool = True
+
+    @model_validator(mode="after")
+    def verify_safety(self) -> "QueryPlan":
+        if not self.read_only:
+            raise ValueError("Mutation queries are strictly prohibited in analytical plans.")
+        return self
+```
+
+<Adr
+  title="ADR: Schema-Driven Validation Over Retry-by-Prompting"
+  decision="Fail fast at Pydantic validation boundaries and supply structured field-level error diffs on retry."
+  tradeoff="Increases prompt token usage slightly during repair iterations, but prevents silent data corruption from propagating into downstream SQL or API mutations."
+/>
+
