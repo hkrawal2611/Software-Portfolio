@@ -1,0 +1,35 @@
+---
+title: "Uses"
+slug: "uses"
+lastUpdated: "2026-11"
+summary: "Hardware, dev toolchain, software stack, and homelab servers."
+---
+
+## Workstation & Peripherals
+
+- **Host Machine**: Custom AMD Ryzen 9 7900X, 64 GB DDR5 RAM, 2 TB NVMe PCIe 4.0 SSD.
+- **Operating System**: Linux (Ubuntu 24.04 LTS / Fedora Workstation) running Wayland with minimal dotfiles.
+- **Displays**: Dual 27" 4K IPS monitors arranged side-by-side with matte coating and zero scaling artifacts.
+- **Keyboard & Input**: Keychron Q1 Pro custom mechanical keyboard (Gateron Oil King linear switches) and Logitech MX Master 3S.
+
+## Development Environment & Tooling
+
+- **Editor**: Neovim with Lua configuration (`lazy.nvim`, `treesitter`, `mason.nvim`, and `LSP` integrations). Visual Studio Code with Minimal Dark theme for pair programming and deep diff inspections.
+- **Terminal**: Alacritty with `tmux` session persistence and `zsh` shell.
+- **Typography**: Geist Mono with tabular numbers for editor, terminal, and browser dev tools.
+- **Shell Tooling**: `fzf`, `ripgrep`, `fd`, `bat`, `eza`, `jq`, `htop`, `docker compose`.
+
+## Languages & Core Toolchain
+
+- **Python**: Primary language for data pipelines, ML fine-tuning, and backend microservices (`uv`, `ruff`, `pytest`, `mypy`).
+- **TypeScript & Node.js**: Modern full-stack development (`Next.js`, `pnpm`, `ESLint`, `Tailwind CSS`).
+- **SQL & Databases**: PostgreSQL, SQLite, ClickHouse, Redis.
+- **Distributed Compute**: PySpark, Delta Lake, Apache Kafka.
+
+## Homelab & Server Infrastructure
+
+- **Server Node**: Dedicated fanless Intel N100 mini PC running Proxmox VE and Ubuntu Server 24.04.
+- **Container Runtime**: Docker Compose with rootless daemon configuration.
+- **Networking**: Cloudflare Zero Trust Tunnels, local WireGuard VPN, Caddy reverse proxy with automatic Let's Encrypt TLS.
+- **Backups**: Encrypted restic snapshots synced hourly to local NAS and offsite B2 cloud buckets.
+
