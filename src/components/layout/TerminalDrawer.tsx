@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Terminal as TerminalIcon, X } from "lucide-react";
-import { profile } from "@/data/profile";
+import type { ProfileData } from "@/data/profile";
+import { applyTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 interface RouteEntry {
@@ -19,6 +20,7 @@ const ROUTES: RouteEntry[] = [
   { path: "/now", description: "Now — Current focus, reading & priorities" },
   { path: "/uses", description: "Uses — Workstation hardware & self-hosted stack" },
   { path: "/status", description: "Status — Live runtime health & system telemetry" },
+  { path: "/admin", description: "Admin — Protected publishing & live sync studio" },
 ];
 
 const BASE_COMMANDS = [
@@ -29,6 +31,7 @@ const BASE_COMMANDS = [
   "cd",
   "cat now",
   "cat contact",
+  "theme",
   "clear",
   "exit",
 ] as const;
@@ -62,7 +65,11 @@ const INITIAL_BLOCKS: HistoryBlock[] = [
   },
 ];
 
-export function TerminalDrawer() {
+interface TerminalDrawerProps {
+  profileData: ProfileData;
+}
+
+export function TerminalDrawer({ profileData }: TerminalDrawerProps) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
@@ -159,20 +166,39 @@ export function TerminalDrawer() {
     if (cmd === "help") {
       appendBlock(trimmed, [
         { text: "Available commands:", tone: "emerald" },
-        { text: "  whoami         Engineer profile, role & availability" },
-        { text: "  skills         Tech Radar breakdown (Adopt / Trial / Assess)" },
-        { text: "  ls             List available portfolio routes" },
-        { text: "  cd <route>     Navigate to route (e.g. cd /lab, cd garden)" },
-        { text: "  cat now        Jump to current focus (/now)" },
-        { text: "  cat contact    Display contact & social endpoints" },
-        { text: "  clear          Clear terminal output" },
-        { text: "  exit           Close drawer (or press Esc)" },
+        { text: "  whoami               Engineer profile, role & availability" },
+        { text: "  skills               Tech Radar breakdown (Adopt / Trial / Assess)" },
+        { text: "  ls                   List available portfolio routes" },
+        { text: "  cd <route>           Navigate to route (e.g. cd /lab, cd garden)" },
+        { text: "  cat now              Jump to current focus (/now)" },
+        { text: "  cat contact          Display contact & social endpoints" },
+        { text: "  theme [light|dark]   Switch or toggle Obsidian theme" },
+        { text: "  clear                Clear terminal output" },
+        { text: "  exit                 Close drawer (or press Esc)" },
       ]);
       return;
     }
 
+    if (cmd === "theme") {
+      const targetArg = arg.trim().toLowerCase();
+      const currentlyDark = document.documentElement.classList.contains("dark");
+      if (targetArg === "light" || targetArg === "dark") {
+        applyTheme(targetArg);
+        appendBlock(trimmed, [{ text: `Theme set to ${targetArg} mode.`, tone: "emerald" }]);
+      } else if (!targetArg || targetArg === "toggle") {
+        const nextTheme = currentlyDark ? "light" : "dark";
+        applyTheme(nextTheme);
+        appendBlock(trimmed, [{ text: `Theme toggled to ${nextTheme} mode.`, tone: "emerald" }]);
+      } else {
+        appendBlock(trimmed, [
+          { text: `Usage: theme [light|dark|toggle]`, tone: "error" },
+        ]);
+      }
+      return;
+    }
+
     if (cmd === "whoami") {
-      const { identity } = profile;
+      const { identity } = profileData;
       appendBlock(trimmed, [
         { text: `${identity.name} — ${identity.role}`, tone: "emerald" },
         { text: `Location: ${identity.location}`, tone: "muted" },
@@ -186,7 +212,7 @@ export function TerminalDrawer() {
       const tiers = ["Adopt", "Trial", "Assess"] as const;
       const lines: HistoryBlock["lines"] = [];
       for (const tier of tiers) {
-        const items = profile.techRadar
+        const items = profileData.techRadar
           .filter((item) => item.status === tier)
           .map((item) => item.name);
         lines.push({
@@ -240,7 +266,7 @@ export function TerminalDrawer() {
     }
 
     if (lower === "cat contact") {
-      const { links } = profile.identity;
+      const { links } = profileData.identity;
       appendBlock(trimmed, [
         { text: "Contact endpoints:", tone: "emerald" },
         { text: `  Email:    ${links.email.replace(/^mailto:/, "")}`, href: links.email },
@@ -323,7 +349,7 @@ export function TerminalDrawer() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-[#09090B]/80 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-canvas/80 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="Interactive Terminal CLI"
@@ -333,22 +359,22 @@ export function TerminalDrawer() {
         }
       }}
     >
-      <div className="w-full max-w-2xl rounded-lg border border-zinc-800 bg-[#111113] overflow-hidden">
+      <div className="w-full max-w-2xl rounded-lg border border-hairline bg-surface overflow-hidden">
         {/* Titlebar */}
-        <div className="px-4 py-2.5 border-b border-zinc-800/80 bg-[#09090B]/90 flex items-center justify-between">
-          <div className="flex items-center gap-2 font-mono text-xs text-zinc-300">
-            <TerminalIcon className="w-3.5 h-3.5 text-emerald-500" />
+        <div className="px-4 py-2.5 border-b border-hairline/80 bg-surface-subtle flex items-center justify-between">
+          <div className="flex items-center gap-2 font-mono text-xs text-ink-secondary">
+            <TerminalIcon className="w-3.5 h-3.5 text-accent" />
             <span>~/harsh — cli</span>
           </div>
           <div className="flex items-center gap-3">
-            <span className="hidden sm:inline font-mono text-[11px] text-zinc-500">
+            <span className="hidden sm:inline font-mono text-[11px] text-ink-muted">
               Tab autocomplete &bull; Esc close
             </span>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
               aria-label="Close terminal drawer"
-              className="p-1 rounded text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800/60 transition-colors"
+              className="p-1 rounded text-ink-muted hover:text-ink hover:bg-surface-elevated transition-colors"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -364,20 +390,20 @@ export function TerminalDrawer() {
           {blocks.map((block) => (
             <div key={block.id} className="space-y-1">
               {block.command && (
-                <div className="flex items-center gap-2 text-zinc-200">
-                  <span className="text-emerald-500">$</span>
+                <div className="flex items-center gap-2 text-ink">
+                  <span className="text-accent">$</span>
                   <span>{block.command}</span>
                 </div>
               )}
               {block.lines.map((line, lIdx) => {
                 const colorClass =
                   line.tone === "emerald"
-                    ? "text-emerald-400"
+                    ? "text-accent-text"
                     : line.tone === "muted"
-                      ? "text-zinc-500"
+                      ? "text-ink-muted"
                       : line.tone === "error"
-                        ? "text-red-400"
-                        : "text-zinc-300";
+                        ? "text-red-600 dark:text-red-400"
+                        : "text-ink-secondary";
 
                 if (line.href) {
                   const isInternal = line.href.startsWith("/");
@@ -388,7 +414,7 @@ export function TerminalDrawer() {
                         type="button"
                         onClick={() => navigateAndClose(line.href!)}
                         className={cn(
-                          "block text-left whitespace-pre-wrap hover:text-emerald-400 transition-colors",
+                          "block text-left whitespace-pre-wrap hover:text-accent-text transition-colors",
                           colorClass
                         )}
                       >
@@ -403,7 +429,7 @@ export function TerminalDrawer() {
                       target={line.href.startsWith("http") ? "_blank" : undefined}
                       rel={line.href.startsWith("http") ? "noopener noreferrer" : undefined}
                       className={cn(
-                        "block whitespace-pre-wrap hover:text-emerald-400 transition-colors",
+                        "block whitespace-pre-wrap hover:text-accent-text transition-colors",
                         colorClass
                       )}
                     >
@@ -423,24 +449,23 @@ export function TerminalDrawer() {
         </div>
 
         {/* Prompt Input */}
-        <div className="px-4 py-3 border-t border-zinc-800/80 bg-[#09090B]/70 flex items-center gap-2 font-mono text-xs">
-          <span className="text-emerald-500 font-semibold select-none">~/harsh $</span>
+        <div className="px-4 py-3 border-t border-hairline/80 bg-surface-subtle flex items-center gap-2 font-mono text-xs">
+          <span className="text-accent font-semibold select-none">~/harsh $</span>
           <input
             ref={inputRef}
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleInputKeyDown}
-            placeholder="type 'help' or 'cd /lab'..."
+            placeholder="type 'help', 'theme light', or 'cd /lab'..."
             aria-label="Terminal command input"
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
-            className="flex-1 bg-transparent text-zinc-100 placeholder:text-zinc-600 focus:outline-none"
+            className="flex-1 bg-transparent text-ink placeholder:text-ink-muted focus:outline-none"
           />
         </div>
       </div>
     </div>
   );
 }
-

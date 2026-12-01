@@ -1,3 +1,8 @@
+export interface ProfileHandles {
+  githubUsername: string;
+  leetcodeUsername: string;
+}
+
 export interface ProfileIdentity {
   name: string;
   role: string;
@@ -5,6 +10,7 @@ export interface ProfileIdentity {
   engineerPitch: string;
   location: string;
   availability: string;
+  handles: ProfileHandles;
   links: {
     github: string;
     linkedin: string;
@@ -21,6 +27,14 @@ export interface ExperienceEntry {
   engineerBullets: string[];
 }
 
+export interface LinkedInHighlight {
+  id: string;
+  date: string;
+  title: string;
+  summary: string;
+  url: string;
+}
+
 export type TechRadarStatus = "Adopt" | "Trial" | "Assess";
 
 export interface TechRadarItem {
@@ -33,6 +47,7 @@ export interface TechRadarItem {
 export interface ProfileData {
   identity: ProfileIdentity;
   experience: ExperienceEntry[];
+  linkedinHighlights: LinkedInHighlight[];
   techRadar: TechRadarItem[];
 }
 
@@ -46,6 +61,10 @@ export const profile: ProfileData = {
       "Architecting resilient event-driven backends, low-latency data pipelines, and evaluated multi-agent LLM systems with strict type safety, zero-cost abstractions, and rigorous observability.",
     location: "India",
     availability: "Open to interesting engineering problems",
+    handles: {
+      githubUsername: "",
+      leetcodeUsername: "",
+    },
     links: {
       github: "https://github.com",
       linkedin: "https://linkedin.com",
@@ -98,6 +117,7 @@ export const profile: ProfileData = {
       ],
     },
   ],
+  linkedinHighlights: [],
   techRadar: [
     {
       name: "Python",
@@ -173,4 +193,3 @@ export const profile: ProfileData = {
     },
   ],
 };
-

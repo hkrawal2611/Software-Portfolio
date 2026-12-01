@@ -2,10 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { TerminalDrawer } from "@/components/layout/TerminalDrawer";
-import { AmbientTelemetryBar } from "@/components/layout/AmbientTelemetryBar";
-import { ConsoleEasterEgg } from "@/components/layout/ConsoleEasterEgg";
+import { LiveChrome } from "@/components/layout/LiveChrome";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,6 +19,8 @@ export const metadata: Metadata = {
   description: "Minimalist, modern software engineering portfolio and digital garden.",
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("obsidian_theme");var r=document.documentElement;if(t==="light"){r.classList.remove("dark");r.classList.add("light");r.setAttribute("data-theme","light");}else{r.classList.add("dark");r.classList.remove("light");r.setAttribute("data-theme","dark");}}catch(e){}})()`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -30,15 +29,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-theme="dark"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#09090B] text-[#FAFAFA] font-sans pb-10 selection:bg-zinc-800 selection:text-zinc-100">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-full flex flex-col bg-canvas text-ink font-sans pb-10 selection:bg-surface-elevated selection:text-ink transition-colors duration-150">
         <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        <TerminalDrawer />
-        <AmbientTelemetryBar />
-        <ConsoleEasterEgg />
+        <LiveChrome>{children}</LiveChrome>
       </body>
     </html>
   );

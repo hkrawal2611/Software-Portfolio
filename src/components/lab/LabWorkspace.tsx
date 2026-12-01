@@ -10,7 +10,7 @@ const ChaosSimulator = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="h-[480px] rounded-lg border border-zinc-800 bg-[#111113] flex items-center justify-center font-mono text-xs text-zinc-500">
+      <div className="h-[480px] rounded-lg border border-hairline bg-surface flex items-center justify-center font-mono text-xs text-ink-muted">
         Initializing topology canvas...
       </div>
     ),
@@ -22,7 +22,7 @@ const SqlTuner = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="h-[360px] rounded-lg border border-zinc-800 bg-[#111113] flex items-center justify-center font-mono text-xs text-zinc-500">
+      <div className="h-[360px] rounded-lg border border-hairline bg-surface flex items-center justify-center font-mono text-xs text-ink-muted">
         Mounting SQL workspace...
       </div>
     ),
@@ -39,7 +39,7 @@ export function LabWorkspace() {
       {/* Segmented Tab Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div
-          className="inline-flex items-center p-1 rounded-lg border border-zinc-800 bg-[#111113] self-start"
+          className="inline-flex items-center p-1 rounded-lg border border-hairline bg-surface self-start"
           role="tablist"
           aria-label="Engineering lab sandboxes"
         >
@@ -51,11 +51,11 @@ export function LabWorkspace() {
             className={cn(
               "inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-mono rounded-md transition-colors",
               activeTab === "chaos"
-                ? "bg-zinc-800 text-zinc-100 font-medium border border-zinc-700/60"
-                : "text-zinc-400 hover:text-zinc-200 border border-transparent"
+                ? "bg-surface-elevated text-ink font-medium border border-hairline-hover/80"
+                : "text-ink-muted hover:text-ink border border-transparent"
             )}
           >
-            <Cpu className="w-3.5 h-3.5 text-emerald-500" />
+            <Cpu className="w-3.5 h-3.5 text-accent" />
             <span>Chaos Mode Simulator</span>
           </button>
 
@@ -67,16 +67,16 @@ export function LabWorkspace() {
             className={cn(
               "inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-mono rounded-md transition-colors",
               activeTab === "sql"
-                ? "bg-zinc-800 text-zinc-100 font-medium border border-zinc-700/60"
-                : "text-zinc-400 hover:text-zinc-200 border border-transparent"
+                ? "bg-surface-elevated text-ink font-medium border border-hairline-hover/80"
+                : "text-ink-muted hover:text-ink border border-transparent"
             )}
           >
-            <Database className="w-3.5 h-3.5 text-emerald-500" />
+            <Database className="w-3.5 h-3.5 text-accent" />
             <span>SQL Query Tuner</span>
           </button>
         </div>
 
-        <div className="text-xs font-mono text-zinc-500">
+        <div className="text-xs font-mono text-ink-muted">
           {activeTab === "chaos"
             ? "Interactive failure-injection topology (@xyflow/react)"
             : "Client-side columnar SQL engine (@duckdb/duckdb-wasm)"}
@@ -88,4 +88,3 @@ export function LabWorkspace() {
     </div>
   );
 }
-

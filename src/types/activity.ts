@@ -42,11 +42,28 @@ export interface ActivitySummary {
   totalTils: number;
 }
 
+export interface GitHubLiveStats {
+  username: string;
+  publicRepos: number;
+  followers: number;
+  avatarUrl?: string;
+}
+
+export interface LeetCodeLiveStats {
+  username: string;
+  totalSolved: number;
+  easy: number;
+  medium: number;
+  hard: number;
+}
+
 export interface ActivityDataset {
   generatedAt: string;
   rangeStart: string;
   rangeEnd: string;
+  isSeed?: boolean;
   summary: ActivitySummary;
+  githubStats?: GitHubLiveStats;
+  leetcodeStats?: LeetCodeLiveStats;
   days: Record<string, ActivityDay>;
 }
-

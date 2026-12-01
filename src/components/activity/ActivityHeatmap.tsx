@@ -17,11 +17,11 @@ interface ActivityHeatmapProps {
 }
 
 const LEVEL_COLORS: Record<ActivityLevel, string> = {
-  0: "#18181B",
-  1: "#064E3B",
-  2: "#047857",
-  3: "#10B981",
-  4: "#34D399",
+  0: "var(--heat-0)",
+  1: "var(--heat-1)",
+  2: "var(--heat-2)",
+  3: "var(--heat-3)",
+  4: "var(--heat-4)",
 };
 
 const WEEKDAY_ROWS: Array<{ rowIndex: number; label: string }> = [
@@ -57,7 +57,6 @@ export function getFilteredLevel(
     return 4;
   }
 
-  // "til" covers TIL snippets & Garden notes
   const count = day.til.length + (day.linkedNotes?.length ?? 0);
   if (count <= 0) return 0;
   if (count === 1) return 2;
@@ -96,18 +95,16 @@ export function ActivityHeatmap({
   const hoveredDay = hovered ? days[hovered.date] : undefined;
 
   return (
-    <div className="rounded-lg border border-zinc-800 bg-[#111113] p-4 sm:p-6 space-y-4">
+    <div className="rounded-lg border border-hairline bg-surface p-4 sm:p-6 space-y-4">
       {/* Top Status / Hover Readout */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono">
-        <span className="text-zinc-400">
-          52-Week Contribution Matrix
-        </span>
-        <span className="text-zinc-500 tabular-nums min-h-[1rem]">
+        <span className="text-ink-secondary">52-Week Contribution Matrix</span>
+        <span className="text-ink-muted tabular-nums min-h-[1rem]">
           {hovered ? (
             <>
-              <span className="text-zinc-200">{hovered.date}</span>
-              <span className="text-zinc-700"> &bull; </span>
-              <span className="text-emerald-400">{summarizeDayCounts(hoveredDay)}</span>
+              <span className="text-ink">{hovered.date}</span>
+              <span className="text-hairline-hover"> &bull; </span>
+              <span className="text-accent-text">{summarizeDayCounts(hoveredDay)}</span>
             </>
           ) : (
             "Click any cell to inspect day telemetry"
@@ -123,7 +120,7 @@ export function ActivityHeatmap({
             {monthLabels.map((m) => (
               <span
                 key={`${m.label}-${m.weekIndex}`}
-                className="absolute text-[10px] font-mono text-zinc-500 select-none"
+                className="absolute text-[10px] font-mono text-ink-muted select-none"
                 style={{ left: `${32 + m.weekIndex * 15}px` }}
               >
                 {m.label}
@@ -134,7 +131,7 @@ export function ActivityHeatmap({
           {/* Grid Body: Weekday Labels + 53 Week Columns */}
           <div className="flex items-start gap-2">
             {/* Weekday Labels (Mon, Wed, Fri) */}
-            <div className="grid grid-rows-7 gap-[3px] w-6 text-[10px] font-mono text-zinc-500 select-none">
+            <div className="grid grid-rows-7 gap-[3px] w-6 text-[10px] font-mono text-ink-muted select-none">
               {Array.from({ length: 7 }, (_, rowIndex) => {
                 const match = WEEKDAY_ROWS.find((w) => w.rowIndex === rowIndex);
                 return (
@@ -180,10 +177,10 @@ export function ActivityHeatmap({
                           style={{ backgroundColor: LEVEL_COLORS[level] }}
                           className={cn(
                             "block w-[12px] h-[12px] rounded-[2px] border transition-colors focus:outline-none",
-                            level === 0 ? "border-zinc-800/80" : "border-transparent",
+                            level === 0 ? "border-hairline/80" : "border-transparent",
                             isSelected
-                              ? "ring-1 ring-zinc-100 ring-offset-1 ring-offset-[#111113]"
-                              : "hover:border-zinc-400/70"
+                              ? "ring-1 ring-ink ring-offset-1 ring-offset-surface"
+                              : "hover:border-ink-muted"
                           )}
                         />
 
@@ -191,7 +188,7 @@ export function ActivityHeatmap({
                           <div
                             role="tooltip"
                             className={cn(
-                              "pointer-events-none absolute z-30 whitespace-nowrap rounded border border-zinc-700 bg-[#09090B] px-2.5 py-1 text-[11px] font-mono text-zinc-200",
+                              "pointer-events-none absolute z-30 whitespace-nowrap rounded border border-hairline-hover bg-canvas px-2.5 py-1 text-[11px] font-mono text-ink",
                               dayIndex <= 1 ? "top-full mt-2" : "bottom-full mb-2",
                               weekIndex < 7
                                 ? "left-0"
@@ -200,9 +197,9 @@ export function ActivityHeatmap({
                                   : "left-1/2 -translate-x-1/2"
                             )}
                           >
-                            <span className="tabular-nums text-zinc-400">{date}</span>
-                            <span className="text-zinc-600"> &bull; </span>
-                            <span className="text-zinc-100">{summaryText}</span>
+                            <span className="tabular-nums text-ink-muted">{date}</span>
+                            <span className="text-hairline-hover"> &bull; </span>
+                            <span className="text-ink">{summaryText}</span>
                           </div>
                         )}
                       </div>
@@ -216,8 +213,10 @@ export function ActivityHeatmap({
       </div>
 
       {/* Bottom Legend Row */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-800/60 text-[11px] font-mono text-zinc-500">
-        <span>Active filter: <span className="text-zinc-300">{filter}</span></span>
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-hairline/60 text-[11px] font-mono text-ink-muted">
+        <span>
+          Active filter: <span className="text-ink-secondary">{filter}</span>
+        </span>
         <div className="flex items-center gap-1.5">
           <span>Less</span>
           {([0, 1, 2, 3, 4] as const).map((lvl) => (
@@ -226,7 +225,7 @@ export function ActivityHeatmap({
               style={{ backgroundColor: LEVEL_COLORS[lvl] }}
               className={cn(
                 "w-[11px] h-[11px] rounded-[2px]",
-                lvl === 0 ? "border border-zinc-800" : ""
+                lvl === 0 ? "border border-hairline" : ""
               )}
               aria-hidden="true"
             />

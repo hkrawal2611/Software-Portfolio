@@ -6,6 +6,19 @@ services:
         NEXT_PUBLIC_COMMIT_SHA: ${NEXT_PUBLIC_COMMIT_SHA:-local}
     ports:
       - "127.0.0.1:3000:3000"
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_SECRET: ${ADMIN_SECRET:-}
+      GITHUB_USERNAME: ${GITHUB_USERNAME:-}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      LEETCODE_USERNAME: ${LEETCODE_USERNAME:-}
+      LINKEDIN_URL: ${LINKEDIN_URL:-}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      RESUME_URL: ${RESUME_URL:-}
+      GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:-}
+    volumes:
+      - portfolio_content:/app/content
+      - portfolio_data:/app/data
     restart: unless-stopped
     mem_limit: 512m
     healthcheck:
@@ -32,4 +45,5 @@ services:
 volumes:
   caddy_data:
   caddy_config:
-
+  portfolio_content:
+  portfolio_data:

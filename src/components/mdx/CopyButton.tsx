@@ -24,15 +24,14 @@ export function CopyButton({ text }: CopyButtonProps) {
     <button
       type="button"
       onClick={handleCopy}
-      className="p-1 rounded text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800/60 transition-colors focus:outline-none"
+      className="p-1 rounded text-ink-muted hover:text-ink hover:bg-surface-elevated transition-colors focus:outline-none"
       aria-label={copied ? "Copied code" : "Copy code"}
     >
       {copied ? (
-        <Check className="w-3.5 h-3.5 text-emerald-400" />
+        <Check className="w-3.5 h-3.5 text-accent-text" />
       ) : (
         <Copy className="w-3.5 h-3.5" />
       )}
     </button>
   );
 }
-

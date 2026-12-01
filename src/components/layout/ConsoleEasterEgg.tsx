@@ -1,12 +1,16 @@
 "use client";
 
 import { useEffect } from "react";
-import { profile } from "@/data/profile";
+import type { ProfileData } from "@/data/profile";
 import type { HarshConsoleApi } from "@/types/window";
 
 let consoleBannerPrinted = false;
 
-export function ConsoleEasterEgg() {
+interface ConsoleEasterEggProps {
+  profileData: ProfileData;
+}
+
+export function ConsoleEasterEgg({ profileData }: ConsoleEasterEggProps) {
   useEffect(() => {
     const api: HarshConsoleApi = {
       help: () => {
@@ -21,7 +25,7 @@ export function ConsoleEasterEgg() {
         return msg;
       },
       contact: () => {
-        const { links } = profile.identity;
+        const { links } = profileData.identity;
         const msg = [
           `Email:    ${links.email.replace(/^mailto:/, "")}`,
           `GitHub:   ${links.github}`,
@@ -32,15 +36,15 @@ export function ConsoleEasterEgg() {
         return msg;
       },
       stack: () => {
-        const adopt = profile.techRadar
+        const adopt = profileData.techRadar
           .filter((t) => t.status === "Adopt")
           .map((t) => t.name)
           .join(", ");
-        const trial = profile.techRadar
+        const trial = profileData.techRadar
           .filter((t) => t.status === "Trial")
           .map((t) => t.name)
           .join(", ");
-        const assess = profile.techRadar
+        const assess = profileData.techRadar
           .filter((t) => t.status === "Assess")
           .map((t) => t.name)
           .join(", ");
@@ -76,11 +80,12 @@ export function ConsoleEasterEgg() {
 
         const matched = acceptedTerms.some((term) => normalized.includes(term));
         if (matched) {
+          const emailAddr = profileData.identity.links.email.replace(/^mailto:/, "");
           const success = [
             "[UNLOCKED] Spot on.",
             "PostgreSQL cannot prove `status = $1` implies `status = 'pending'` during generic plan generation without a literal constant.",
             "Tip: pass the literal status in SQL or inspect with EXPLAIN (ANALYZE, BUFFERS).",
-            "Mention code OBSIDIAN-PG-PLAN if you drop a note at hello@harsh.dev.",
+            `Mention code OBSIDIAN-PG-PLAN if you drop a note at ${emailAddr}.`,
           ].join("\n");
           console.info(`%c${success}`, "color: #10B981; font-family: monospace; font-weight: bold;");
           return success;
@@ -111,8 +116,7 @@ export function ConsoleEasterEgg() {
         "color: #A1A1AA; font-family: monospace; font-size: 12px;"
       );
     }
-  }, []);
+  }, [profileData]);
 
   return null;
 }
-

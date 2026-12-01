@@ -136,11 +136,16 @@ const NODE_SPECS: Record<NodeId, NodeStaticSpec> = {
 };
 
 function getHealthBadgeClasses(health: NodeHealth): string {
-  if (health === "offline") return "border-[#EF4444]/60 bg-red-950/30 text-red-400";
-  if (health === "degraded") return "border-amber-700/60 bg-amber-950/30 text-amber-400";
-  if (health === "promoted") return "border-emerald-700/60 bg-emerald-950/40 text-emerald-300";
-  if (health === "scaled") return "border-emerald-800/60 bg-emerald-950/30 text-emerald-400";
-  return "border-zinc-800 bg-zinc-900 text-emerald-400";
+  if (health === "offline") {
+    return "border-[#EF4444]/60 bg-red-50 text-red-600 dark:bg-red-950/30 dark:text-red-400";
+  }
+  if (health === "degraded") {
+    return "border-amber-500/50 bg-amber-50 text-amber-700 dark:border-amber-700/60 dark:bg-amber-950/30 dark:text-amber-400";
+  }
+  if (health === "promoted" || health === "scaled") {
+    return "border-accent-border bg-accent-surface text-accent-text";
+  }
+  return "border-hairline bg-surface-elevated text-accent-text";
 }
 
 function getNodeBorderClasses(health: NodeHealth, selected: boolean): string {
@@ -152,16 +157,16 @@ function getNodeBorderClasses(health: NodeHealth, selected: boolean): string {
   if (health === "degraded") {
     return selected
       ? "border-amber-500 ring-1 ring-amber-500/80"
-      : "border-amber-700/80";
+      : "border-amber-500/70 dark:border-amber-700/80";
   }
   if (health === "promoted" || health === "scaled") {
     return selected
-      ? "border-emerald-400 ring-1 ring-emerald-400/80"
-      : "border-emerald-700/80";
+      ? "border-accent ring-1 ring-accent/80"
+      : "border-accent-border dark:border-emerald-700/80";
   }
   return selected
-    ? "border-zinc-300 ring-1 ring-zinc-300/60"
-    : "border-[#27272A] hover:border-[#3F3F46]";
+    ? "border-ink-muted ring-1 ring-ink-muted/60"
+    : "border-hairline hover:border-hairline-hover";
 }
 
 function ArchNode({ data }: NodeProps<ArchFlowNode>) {
@@ -180,26 +185,26 @@ function ArchNode({ data }: NodeProps<ArchFlowNode>) {
     data.health === "offline"
       ? "bg-[#EF4444]"
       : data.health === "degraded"
-        ? "bg-amber-400"
-        : "bg-emerald-500";
+        ? "bg-amber-500"
+        : "bg-accent";
 
   return (
     <div
       className={cn(
-        "w-[186px] rounded-lg border bg-[#111113] p-3 text-left transition-colors",
+        "w-[186px] rounded-lg border bg-surface p-3 text-left transition-colors",
         getNodeBorderClasses(data.health, data.selected)
       )}
     >
       <Handle
         type="target"
         position={Position.Left}
-        className="!w-2 !h-2 !bg-zinc-600 !border-[#09090B]"
+        className="!w-2 !h-2 !bg-ink-muted !border-canvas"
       />
 
       <div className="flex items-center justify-between gap-1.5 mb-1.5">
         <div className="flex items-center gap-1.5 min-w-0">
           <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", dotColor)} />
-          <span className="text-xs font-medium text-zinc-100 truncate">{data.label}</span>
+          <span className="text-xs font-medium text-ink truncate">{data.label}</span>
         </div>
         <span
           className={cn(
@@ -211,13 +216,13 @@ function ArchNode({ data }: NodeProps<ArchFlowNode>) {
         </span>
       </div>
 
-      <div className="flex items-center justify-between pt-1.5 border-t border-zinc-800/80 font-mono text-[10px]">
-        <span className="text-zinc-500">{data.metricLabel}</span>
-        <span className="tabular-nums text-zinc-200">{data.metricValue}</span>
+      <div className="flex items-center justify-between pt-1.5 border-t border-hairline/80 font-mono text-[10px]">
+        <span className="text-ink-muted">{data.metricLabel}</span>
+        <span className="tabular-nums text-ink">{data.metricValue}</span>
       </div>
 
       {data.badge && (
-        <div className="mt-1.5 px-1.5 py-0.5 rounded bg-zinc-950/80 border border-zinc-800/80 font-mono text-[9px] text-zinc-400 truncate">
+        <div className="mt-1.5 px-1.5 py-0.5 rounded bg-surface-subtle border border-hairline/80 font-mono text-[9px] text-ink-secondary truncate">
           {data.badge}
         </div>
       )}
@@ -225,7 +230,7 @@ function ArchNode({ data }: NodeProps<ArchFlowNode>) {
       <Handle
         type="source"
         position={Position.Right}
-        className="!w-2 !h-2 !bg-zinc-600 !border-[#09090B]"
+        className="!w-2 !h-2 !bg-ink-muted !border-canvas"
       />
     </div>
   );
@@ -428,7 +433,9 @@ export function ChaosSimulator() {
     const activeEmerald = "#10B981";
     const amberFailover = "#F59E0B";
     const redDead = "#EF4444";
-    const mutedZinc = "#3F3F46";
+    const mutedLine = "var(--border-hover)";
+    const labelBg = { fill: "var(--bg-canvas)", fillOpacity: 0.92 };
+    const mutedLabel = "var(--text-muted)";
 
     const list: Edge[] = [
       {
@@ -448,8 +455,8 @@ export function ChaosSimulator() {
         target: "redis",
         animated: !killRedis,
         label: killRedis ? "TIMEOUT" : spike ? "11k ops/s" : "cache hit",
-        labelStyle: { fill: killRedis ? redDead : "#71717A", fontSize: 10, fontFamily: "var(--font-geist-mono)" },
-        labelBgStyle: { fill: "#09090B", fillOpacity: 0.9 },
+        labelStyle: { fill: killRedis ? redDead : mutedLabel, fontSize: 10, fontFamily: "var(--font-geist-mono)" },
+        labelBgStyle: labelBg,
         style: {
           stroke: killRedis ? redDead : activeEmerald,
           strokeWidth: killRedis ? 1.5 : spike ? 2.2 : 1.5,
@@ -463,8 +470,8 @@ export function ChaosSimulator() {
         target: "queue",
         animated: true,
         label: severPrimary ? "write buffer" : spike ? "burst" : undefined,
-        labelStyle: { fill: severPrimary ? amberFailover : "#71717A", fontSize: 10, fontFamily: "var(--font-geist-mono)" },
-        labelBgStyle: { fill: "#09090B", fillOpacity: 0.9 },
+        labelStyle: { fill: severPrimary ? amberFailover : mutedLabel, fontSize: 10, fontFamily: "var(--font-geist-mono)" },
+        labelBgStyle: labelBg,
         style: {
           stroke: severPrimary ? amberFailover : activeEmerald,
           strokeWidth: spike || severPrimary ? 2.2 : 1.5,
@@ -481,15 +488,15 @@ export function ChaosSimulator() {
         animated: !severPrimary,
         label: spike ? "8x scale" : undefined,
         labelStyle: { fill: activeEmerald, fontSize: 10, fontFamily: "var(--font-geist-mono)" },
-        labelBgStyle: { fill: "#09090B", fillOpacity: 0.9 },
+        labelBgStyle: labelBg,
         style: {
-          stroke: severPrimary ? mutedZinc : activeEmerald,
+          stroke: severPrimary ? mutedLine : activeEmerald,
           strokeWidth: spike ? 2.5 : 1.5,
           strokeDasharray: severPrimary ? "4 4" : undefined,
         },
         markerEnd: {
           type: MarkerType.ArrowClosed,
-          color: severPrimary ? mutedZinc : activeEmerald,
+          color: severPrimary ? mutedLine : activeEmerald,
         },
       },
       {
@@ -499,19 +506,19 @@ export function ChaosSimulator() {
         animated: !severPrimary && (killRedis || spike),
         label: severPrimary ? "SEVERED" : killRedis ? "fallback read" : "cache miss",
         labelStyle: {
-          fill: severPrimary ? redDead : killRedis ? amberFailover : "#71717A",
+          fill: severPrimary ? redDead : killRedis ? amberFailover : mutedLabel,
           fontSize: 10,
           fontFamily: "var(--font-geist-mono)",
         },
-        labelBgStyle: { fill: "#09090B", fillOpacity: 0.9 },
+        labelBgStyle: labelBg,
         style: {
-          stroke: severPrimary ? redDead : killRedis ? amberFailover : mutedZinc,
+          stroke: severPrimary ? redDead : killRedis ? amberFailover : mutedLine,
           strokeWidth: severPrimary ? 1.5 : killRedis ? 2.2 : 1.2,
           strokeDasharray: severPrimary ? "5 5" : undefined,
         },
         markerEnd: {
           type: MarkerType.ArrowClosed,
-          color: severPrimary ? redDead : killRedis ? amberFailover : mutedZinc,
+          color: severPrimary ? redDead : killRedis ? amberFailover : mutedLine,
         },
       },
       {
@@ -536,19 +543,19 @@ export function ChaosSimulator() {
         animated: !severPrimary,
         label: severPrimary ? "LINK LOST" : "WAL stream",
         labelStyle: {
-          fill: severPrimary ? redDead : "#71717A",
+          fill: severPrimary ? redDead : mutedLabel,
           fontSize: 10,
           fontFamily: "var(--font-geist-mono)",
         },
-        labelBgStyle: { fill: "#09090B", fillOpacity: 0.9 },
+        labelBgStyle: labelBg,
         style: {
-          stroke: severPrimary ? redDead : "#52525B",
+          stroke: severPrimary ? redDead : mutedLine,
           strokeWidth: 1.5,
           strokeDasharray: severPrimary ? "4 4" : "3 3",
         },
         markerEnd: {
           type: MarkerType.ArrowClosed,
-          color: severPrimary ? redDead : "#52525B",
+          color: severPrimary ? redDead : mutedLine,
         },
       },
     ];
@@ -561,7 +568,7 @@ export function ChaosSimulator() {
         animated: true,
         label: "FAILOVER ROUTE",
         labelStyle: { fill: amberFailover, fontSize: 10, fontFamily: "var(--font-geist-mono)" },
-        labelBgStyle: { fill: "#09090B", fillOpacity: 0.9 },
+        labelBgStyle: labelBg,
         style: {
           stroke: amberFailover,
           strokeWidth: 2.2,
@@ -589,7 +596,7 @@ export function ChaosSimulator() {
   return (
     <div className="space-y-4">
       {/* Chaos Controls Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-lg border border-zinc-800 bg-[#111113] p-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-lg border border-hairline bg-surface p-4">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -597,8 +604,8 @@ export function ChaosSimulator() {
             className={cn(
               "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border font-mono text-xs transition-colors",
               chaos.spike
-                ? "border-emerald-700/70 bg-emerald-950/40 text-emerald-300"
-                : "border-zinc-800 bg-zinc-950/60 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+                ? "border-accent-border bg-accent-surface text-accent-text"
+                : "border-hairline bg-surface-subtle text-ink-secondary hover:border-hairline-hover hover:text-ink"
             )}
           >
             <Zap className="w-3.5 h-3.5" />
@@ -611,8 +618,8 @@ export function ChaosSimulator() {
             className={cn(
               "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border font-mono text-xs transition-colors",
               chaos.killRedis
-                ? "border-[#EF4444]/70 bg-red-950/30 text-red-400"
-                : "border-zinc-800 bg-zinc-950/60 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+                ? "border-[#EF4444]/70 bg-red-50 text-red-600 dark:bg-red-950/30 dark:text-red-400"
+                : "border-hairline bg-surface-subtle text-ink-secondary hover:border-hairline-hover hover:text-ink"
             )}
           >
             <ShieldAlert className="w-3.5 h-3.5" />
@@ -625,8 +632,8 @@ export function ChaosSimulator() {
             className={cn(
               "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border font-mono text-xs transition-colors",
               chaos.severPrimary
-                ? "border-[#EF4444]/70 bg-red-950/30 text-red-400"
-                : "border-zinc-800 bg-zinc-950/60 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+                ? "border-[#EF4444]/70 bg-red-50 text-red-600 dark:bg-red-950/30 dark:text-red-400"
+                : "border-hairline bg-surface-subtle text-ink-secondary hover:border-hairline-hover hover:text-ink"
             )}
           >
             <AlertTriangle className="w-3.5 h-3.5" />
@@ -641,8 +648,8 @@ export function ChaosSimulator() {
           className={cn(
             "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border font-mono text-xs transition-colors self-start md:self-auto",
             hasAnyFault
-              ? "border-zinc-700 bg-zinc-900 text-zinc-200 hover:border-zinc-500"
-              : "border-zinc-800/60 bg-zinc-950/40 text-zinc-600 cursor-not-allowed"
+              ? "border-hairline-hover bg-surface-elevated text-ink hover:border-ink-muted"
+              : "border-hairline/60 bg-surface-subtle text-ink-muted/60 cursor-not-allowed"
           )}
         >
           <RotateCcw className="w-3.5 h-3.5" />
@@ -660,12 +667,12 @@ export function ChaosSimulator() {
         ].map((metric) => (
           <div
             key={metric.label}
-            className="rounded-lg border border-zinc-800 bg-[#111113] p-3.5 space-y-1"
+            className="rounded-lg border border-hairline bg-surface p-3.5 space-y-1"
           >
-            <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
+            <div className="text-[11px] font-mono uppercase tracking-wider text-ink-muted">
               {metric.label}
             </div>
-            <div className="text-lg font-mono font-semibold tabular-nums text-zinc-100">
+            <div className="text-lg font-mono font-semibold tabular-nums text-ink">
               {metric.value}
             </div>
           </div>
@@ -673,7 +680,7 @@ export function ChaosSimulator() {
       </div>
 
       {/* Interactive React Flow Canvas */}
-      <div className="h-[480px] w-full rounded-lg border border-zinc-800 bg-[#09090B] overflow-hidden">
+      <div className="h-[480px] w-full rounded-lg border border-hairline bg-canvas overflow-hidden">
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -688,19 +695,19 @@ export function ChaosSimulator() {
           nodesConnectable={false}
           elementsSelectable
         >
-          <Background variant={BackgroundVariant.Dots} gap={18} size={1} color="#27272A" />
+          <Background variant={BackgroundVariant.Dots} gap={18} size={1} color="var(--dot-grid)" />
           <Controls showInteractive={false} />
         </ReactFlow>
       </div>
 
       {/* Node Inspector Card */}
-      <div className="rounded-lg border border-zinc-800 bg-[#111113] p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-800/80 pb-3">
+      <div className="rounded-lg border border-hairline bg-surface p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-hairline/80 pb-3">
           <div className="flex items-center gap-2.5">
-            <Server className="w-4 h-4 text-emerald-500" />
+            <Server className="w-4 h-4 text-accent" />
             <div>
-              <h3 className="text-sm font-medium text-zinc-100">{selectedView.label}</h3>
-              <p className="text-xs text-zinc-400">{selectedSpec.role}</p>
+              <h3 className="text-sm font-medium text-ink">{selectedView.label}</h3>
+              <p className="text-xs text-ink-muted">{selectedSpec.role}</p>
             </div>
           </div>
 
@@ -717,24 +724,24 @@ export function ChaosSimulator() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
+            <div className="text-[11px] font-mono uppercase tracking-wider text-ink-muted">
               Active Failover &amp; Mitigation Behavior
             </div>
-            <p className="text-xs text-zinc-300 leading-relaxed">{selectedView.mitigation}</p>
+            <p className="text-xs text-ink-secondary leading-relaxed">{selectedView.mitigation}</p>
           </div>
 
           <div className="space-y-1.5">
-            <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
+            <div className="text-[11px] font-mono uppercase tracking-wider text-ink-muted">
               Production Configuration
             </div>
-            <div className="rounded border border-zinc-800/80 bg-zinc-950/60 divide-y divide-zinc-800/60">
+            <div className="rounded border border-hairline/80 bg-surface-subtle divide-y divide-hairline/60">
               {selectedSpec.baseConfig.map((cfg) => (
                 <div
                   key={cfg.key}
                   className="flex items-center justify-between px-3 py-1.5 text-xs font-mono"
                 >
-                  <span className="text-zinc-500">{cfg.key}</span>
-                  <span className="text-zinc-200 tabular-nums">{cfg.value}</span>
+                  <span className="text-ink-muted">{cfg.key}</span>
+                  <span className="text-ink tabular-nums">{cfg.value}</span>
                 </div>
               ))}
             </div>

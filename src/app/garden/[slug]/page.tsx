@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -13,12 +14,12 @@ interface GardenEntryPageProps {
 
 function getKindBadgeStyle(kind: GardenKind): string {
   if (kind === "postmortem") {
-    return "border-zinc-700 bg-zinc-900 text-zinc-200";
+    return "border-hairline-hover bg-surface-elevated text-ink";
   }
   if (kind === "til") {
-    return "border-emerald-900/50 bg-emerald-950/30 text-emerald-400";
+    return "border-accent-border bg-accent-surface text-accent-text";
   }
-  return "border-zinc-800 bg-zinc-900/80 text-zinc-400";
+  return "border-hairline bg-surface-subtle text-ink-muted";
 }
 
 function getKindLabel(kind: GardenKind): string {
@@ -37,6 +38,8 @@ export async function generateStaticParams() {
 export async function generateMetadata(props: GardenEntryPageProps): Promise<Metadata> {
   "use cache";
   const { slug } = await props.params;
+  cacheTag("garden", `garden-${slug}`);
+  cacheLife("minutes");
   const entry = await getGardenEntryBySlug(slug);
 
   if (!entry) {
@@ -54,6 +57,8 @@ export async function generateMetadata(props: GardenEntryPageProps): Promise<Met
 export default async function GardenEntryPage(props: GardenEntryPageProps) {
   "use cache";
   const { slug } = await props.params;
+  cacheTag("garden", `garden-${slug}`);
+  cacheLife("minutes");
   const entry = await getGardenEntryBySlug(slug);
 
   if (!entry) {
@@ -77,7 +82,7 @@ export default async function GardenEntryPage(props: GardenEntryPageProps) {
       <div>
         <Link
           href="/garden"
-          className="inline-flex items-center gap-1.5 text-xs font-mono text-zinc-500 hover:text-zinc-200 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-mono text-ink-muted hover:text-ink transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Garden</span>
@@ -85,12 +90,12 @@ export default async function GardenEntryPage(props: GardenEntryPageProps) {
       </div>
 
       {/* Metadata Header */}
-      <header className="space-y-4 border-b border-zinc-800/80 pb-8">
-        <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-zinc-500">
-          <time dateTime={frontmatter.date} className="tabular-nums text-zinc-300">
+      <header className="space-y-4 border-b border-hairline/80 pb-8">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-ink-muted">
+          <time dateTime={frontmatter.date} className="tabular-nums text-ink-secondary">
             {frontmatter.date}
           </time>
-          <span className="text-zinc-700">&bull;</span>
+          <span className="text-hairline-hover">&bull;</span>
           <span
             className={cn(
               "px-2 py-0.5 rounded border text-[10px] uppercase tracking-wide",
@@ -99,22 +104,22 @@ export default async function GardenEntryPage(props: GardenEntryPageProps) {
           >
             {getKindLabel(frontmatter.kind)}
           </span>
-          <span className="text-zinc-700">&bull;</span>
-          <span className="tabular-nums text-zinc-400">{frontmatter.readingTime}</span>
+          <span className="text-hairline-hover">&bull;</span>
+          <span className="tabular-nums text-ink-muted">{frontmatter.readingTime}</span>
         </div>
 
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-50">
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
           {frontmatter.title}
         </h1>
 
-        <p className="text-base text-zinc-300 leading-relaxed">{frontmatter.summary}</p>
+        <p className="text-base text-ink-secondary leading-relaxed">{frontmatter.summary}</p>
 
         {frontmatter.tags.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5 pt-1">
             {frontmatter.tags.map((tag) => (
               <span
                 key={tag}
-                className="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 font-mono text-xs text-zinc-400"
+                className="px-2 py-0.5 rounded bg-surface-elevated border border-hairline font-mono text-xs text-ink-secondary"
               >
                 #{tag}
               </span>
@@ -124,23 +129,23 @@ export default async function GardenEntryPage(props: GardenEntryPageProps) {
       </header>
 
       {/* MDX Body */}
-      <section className="prose prose-invert max-w-none pt-2">{renderedContent}</section>
+      <section className="max-w-none pt-2">{renderedContent}</section>
 
       {/* Previous / Next Navigation */}
       <nav
         aria-label="Garden entry navigation"
-        className="pt-8 border-t border-zinc-800/80 grid grid-cols-1 sm:grid-cols-2 gap-4"
+        className="pt-8 border-t border-hairline/80 grid grid-cols-1 sm:grid-cols-2 gap-4"
       >
         {olderEntry ? (
           <Link
             href={`/garden/${olderEntry.slug}`}
-            className="group p-4 rounded-lg border border-zinc-800 bg-[#111113] hover:border-zinc-700 transition-colors space-y-1"
+            className="group p-4 rounded-lg border border-hairline bg-surface hover:border-hairline-hover transition-colors space-y-1"
           >
-            <div className="flex items-center gap-1.5 text-[11px] font-mono text-zinc-500">
+            <div className="flex items-center gap-1.5 text-[11px] font-mono text-ink-muted">
               <ArrowLeft className="w-3 h-3" />
               <span>Previous Entry</span>
             </div>
-            <div className="text-xs sm:text-sm font-medium text-zinc-200 group-hover:text-emerald-400 transition-colors truncate">
+            <div className="text-xs sm:text-sm font-medium text-ink group-hover:text-accent-text transition-colors truncate">
               {olderEntry.title}
             </div>
           </Link>
@@ -151,13 +156,13 @@ export default async function GardenEntryPage(props: GardenEntryPageProps) {
         {newerEntry ? (
           <Link
             href={`/garden/${newerEntry.slug}`}
-            className="group p-4 rounded-lg border border-zinc-800 bg-[#111113] hover:border-zinc-700 transition-colors space-y-1 sm:text-right"
+            className="group p-4 rounded-lg border border-hairline bg-surface hover:border-hairline-hover transition-colors space-y-1 sm:text-right"
           >
-            <div className="flex items-center sm:justify-end gap-1.5 text-[11px] font-mono text-zinc-500">
+            <div className="flex items-center sm:justify-end gap-1.5 text-[11px] font-mono text-ink-muted">
               <span>Next Entry</span>
               <ArrowRight className="w-3 h-3" />
             </div>
-            <div className="text-xs sm:text-sm font-medium text-zinc-200 group-hover:text-emerald-400 transition-colors truncate">
+            <div className="text-xs sm:text-sm font-medium text-ink group-hover:text-accent-text transition-colors truncate">
               {newerEntry.title}
             </div>
           </Link>
@@ -168,4 +173,3 @@ export default async function GardenEntryPage(props: GardenEntryPageProps) {
     </article>
   );
 }
-

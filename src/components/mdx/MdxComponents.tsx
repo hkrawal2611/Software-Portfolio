@@ -11,29 +11,29 @@ export interface AdrProps {
 
 export function Adr({ title, decision, tradeoff }: AdrProps) {
   return (
-    <aside className="my-6 rounded-lg border border-zinc-800 bg-[#111113] p-5 space-y-3">
-      <div className="flex items-center justify-between border-b border-zinc-800/80 pb-2.5">
+    <aside className="my-6 rounded-lg border border-hairline bg-surface p-5 space-y-3">
+      <div className="flex items-center justify-between border-b border-hairline/80 pb-2.5">
         <div className="flex items-center gap-2">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-          <span className="font-mono text-xs text-emerald-400 tracking-wide font-medium">
+          <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+          <span className="font-mono text-xs text-accent-text tracking-wide font-medium">
             {title}
           </span>
         </div>
-        <span className="font-mono text-[11px] text-zinc-500 uppercase tracking-wider">
+        <span className="font-mono text-[11px] text-ink-muted uppercase tracking-wider">
           ADR
         </span>
       </div>
       <div className="space-y-1">
-        <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+        <div className="text-[11px] font-mono uppercase tracking-wider text-ink-muted">
           Decision
         </div>
-        <p className="text-sm text-zinc-200 leading-relaxed">{decision}</p>
+        <p className="text-sm text-ink leading-relaxed">{decision}</p>
       </div>
-      <div className="space-y-1 pt-1 border-t border-zinc-800/40">
-        <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
-          Trade-off & Rationale
+      <div className="space-y-1 pt-1 border-t border-hairline/40">
+        <div className="text-[11px] font-mono uppercase tracking-wider text-ink-muted">
+          Trade-off &amp; Rationale
         </div>
-        <p className="text-xs text-zinc-400 leading-relaxed">{tradeoff}</p>
+        <p className="text-xs text-ink-secondary leading-relaxed">{tradeoff}</p>
       </div>
     </aside>
   );
@@ -58,14 +58,14 @@ export function Pre({ children, className, ...props }: PreProps) {
   const textContent = extractText(children);
 
   return (
-    <div className="my-6 rounded-lg border border-zinc-800 bg-[#111113] overflow-hidden">
-      <div className="flex items-center justify-between px-4 py-2 border-b border-zinc-800/80 bg-zinc-950/60 text-xs font-mono text-zinc-500">
-        <span className="text-[11px] tracking-wide text-zinc-400">code</span>
+    <div className="my-6 rounded-lg border border-hairline bg-surface overflow-hidden">
+      <div className="flex items-center justify-between px-4 py-2 border-b border-hairline/80 bg-surface-subtle text-xs font-mono text-ink-muted">
+        <span className="text-[11px] tracking-wide text-ink-muted">code</span>
         <CopyButton text={textContent} />
       </div>
       <pre
         className={cn(
-          "p-4 font-mono text-xs text-zinc-200 overflow-x-auto leading-relaxed",
+          "p-4 font-mono text-xs text-ink overflow-x-auto leading-relaxed",
           className
         )}
         {...props}
@@ -80,7 +80,7 @@ export const mdxComponents = {
   h1: ({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
     <h1
       className={cn(
-        "text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-50 mt-10 mb-4 pb-2 border-b border-zinc-800",
+        "text-2xl sm:text-3xl font-semibold tracking-tight text-ink mt-10 mb-4 pb-2 border-b border-hairline",
         className
       )}
       {...props}
@@ -89,7 +89,7 @@ export const mdxComponents = {
   h2: ({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
     <h2
       className={cn(
-        "text-lg sm:text-xl font-semibold tracking-tight text-zinc-100 mt-8 mb-3 pb-1.5 border-b border-zinc-800/80",
+        "text-lg sm:text-xl font-semibold tracking-tight text-ink mt-8 mb-3 pb-1.5 border-b border-hairline/80",
         className
       )}
       {...props}
@@ -98,7 +98,7 @@ export const mdxComponents = {
   h3: ({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
     <h3
       className={cn(
-        "text-sm sm:text-base font-medium tracking-tight text-zinc-200 mt-6 mb-2",
+        "text-sm sm:text-base font-medium tracking-tight text-ink mt-6 mb-2",
         className
       )}
       {...props}
@@ -106,43 +106,43 @@ export const mdxComponents = {
   ),
   p: ({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) => (
     <p
-      className={cn("text-sm text-zinc-300 leading-relaxed my-3", className)}
+      className={cn("text-sm text-ink-secondary leading-relaxed my-3", className)}
       {...props}
     />
   ),
   ul: ({ className, ...props }: React.HTMLAttributes<HTMLUListElement>) => (
     <ul
-      className={cn("list-disc list-outside pl-5 space-y-1.5 my-3 text-sm text-zinc-300", className)}
+      className={cn("list-disc list-outside pl-5 space-y-1.5 my-3 text-sm text-ink-secondary", className)}
       {...props}
     />
   ),
   ol: ({ className, ...props }: React.HTMLAttributes<HTMLOListElement>) => (
     <ol
-      className={cn("list-decimal list-outside pl-5 space-y-1.5 my-3 text-sm text-zinc-300", className)}
+      className={cn("list-decimal list-outside pl-5 space-y-1.5 my-3 text-sm text-ink-secondary", className)}
       {...props}
     />
   ),
   li: ({ className, ...props }: React.LiHTMLAttributes<HTMLLIElement>) => (
-    <li className={cn("text-sm text-zinc-300 leading-relaxed", className)} {...props} />
+    <li className={cn("text-sm text-ink-secondary leading-relaxed", className)} {...props} />
   ),
   blockquote: ({ className, ...props }: React.BlockquoteHTMLAttributes<HTMLQuoteElement>) => (
     <blockquote
       className={cn(
-        "border-l-2 border-zinc-700 pl-4 py-1.5 my-4 italic text-zinc-400 bg-zinc-900/30 rounded-r",
+        "border-l-2 border-hairline-hover pl-4 py-1.5 my-4 italic text-ink-muted bg-surface-subtle rounded-r",
         className
       )}
       {...props}
     />
   ),
   table: ({ className, ...props }: React.TableHTMLAttributes<HTMLTableElement>) => (
-    <div className="overflow-x-auto my-6 border border-zinc-800 rounded-lg">
+    <div className="overflow-x-auto my-6 border border-hairline rounded-lg">
       <table className={cn("w-full text-xs text-left", className)} {...props} />
     </div>
   ),
   th: ({ className, ...props }: React.ThHTMLAttributes<HTMLTableCellElement>) => (
     <th
       className={cn(
-        "px-4 py-2.5 bg-[#111113] font-mono font-medium text-zinc-300 border-b border-zinc-800",
+        "px-4 py-2.5 bg-surface font-mono font-medium text-ink border-b border-hairline",
         className
       )}
       {...props}
@@ -150,18 +150,17 @@ export const mdxComponents = {
   ),
   td: ({ className, ...props }: React.TdHTMLAttributes<HTMLTableCellElement>) => (
     <td
-      className={cn("px-4 py-2 border-t border-zinc-800/60 text-zinc-400", className)}
+      className={cn("px-4 py-2 border-t border-hairline/60 text-ink-secondary", className)}
       {...props}
     />
   ),
   code: ({ className, ...props }: React.HTMLAttributes<HTMLElement>) => {
-    // When code is inside pre, let pre handle styling
     const isInline = !className?.includes("hljs");
     return (
       <code
         className={cn(
           isInline
-            ? "font-mono text-xs px-1.5 py-0.5 rounded bg-zinc-800/70 text-zinc-200 border border-zinc-700/50"
+            ? "font-mono text-xs px-1.5 py-0.5 rounded bg-surface-elevated text-ink border border-hairline"
             : "font-mono text-xs",
           className
         )}
@@ -177,7 +176,7 @@ export const mdxComponents = {
         <Link
           href={href}
           className={cn(
-            "text-emerald-400 hover:text-emerald-300 underline underline-offset-4 transition-colors",
+            "text-accent-text hover:text-accent underline underline-offset-4 transition-colors",
             className
           )}
           {...props}
@@ -190,7 +189,7 @@ export const mdxComponents = {
         target="_blank"
         rel="noopener noreferrer"
         className={cn(
-          "text-emerald-400 hover:text-emerald-300 underline underline-offset-4 transition-colors",
+          "text-accent-text hover:text-accent underline underline-offset-4 transition-colors",
           className
         )}
         {...props}
@@ -199,4 +198,3 @@ export const mdxComponents = {
   },
   Adr,
 };
-

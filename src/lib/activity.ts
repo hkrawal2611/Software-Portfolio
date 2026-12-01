@@ -1,7 +1,9 @@
-import fs from "fs/promises";
-import path from "path";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { cacheLife, cacheTag } from "next/cache";
 import { getAllGardenEntries } from "@/lib/mdx";
 import { enumerateDateRange, parseIsoDateParts } from "@/lib/date";
+import { readStoredProfileRaw } from "@/lib/profile";
 import type {
   ActivityCommit,
   ActivityDataset,
@@ -11,10 +13,13 @@ import type {
   ActivityNoteRef,
   ActivitySummary,
   GardenKind,
+  GitHubLiveStats,
   LeetCodeDifficulty,
+  LeetCodeLiveStats,
 } from "@/types/activity";
 
-const ACTIVITY_JSON_PATH = path.join(process.cwd(), "public", "data", "activity.json");
+export const DATA_ACTIVITY_PATH = path.join(process.cwd(), "data", "activity.json");
+export const PUBLIC_ACTIVITY_PATH = path.join(process.cwd(), "public", "data", "activity.json");
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -50,6 +55,30 @@ function asGardenKind(value: unknown): GardenKind {
     return value;
   }
   return "note";
+}
+
+export function maxActivityLevel(a: ActivityLevel, b: ActivityLevel): ActivityLevel {
+  const m = Math.max(a, b);
+  if (m >= 4) return 4;
+  if (m === 3) return 3;
+  if (m === 2) return 2;
+  if (m === 1) return 1;
+  return 0;
+}
+
+export function computeDayLevel(day: ActivityDay): ActivityLevel {
+  const commitCount = day.commits.reduce((acc, c) => acc + c.count, 0);
+  const score =
+    commitCount +
+    day.leetcode.length * 3 +
+    day.til.length * 2 +
+    (day.linkedNotes?.length ?? 0) * 3;
+
+  if (score <= 0) return 0;
+  if (score <= 2) return 1;
+  if (score <= 5) return 2;
+  if (score <= 9) return 3;
+  return 4;
 }
 
 function parseCommits(raw: unknown): ActivityCommit[] {
@@ -108,31 +137,32 @@ function parseLinkedNotes(raw: unknown): ActivityNoteRef[] {
   return notes;
 }
 
-function maxActivityLevel(a: ActivityLevel, b: ActivityLevel): ActivityLevel {
-  const m = Math.max(a, b);
-  if (m >= 4) return 4;
-  if (m === 3) return 3;
-  if (m === 2) return 2;
-  if (m === 1) return 1;
-  return 0;
+function parseGitHubStats(raw: unknown): GitHubLiveStats | undefined {
+  if (!isRecord(raw)) return undefined;
+  const username = asString(raw.username);
+  if (!username) return undefined;
+  return {
+    username,
+    publicRepos: asNonNegativeInt(raw.publicRepos, 0),
+    followers: asNonNegativeInt(raw.followers, 0),
+    ...(typeof raw.avatarUrl === "string" ? { avatarUrl: raw.avatarUrl } : {}),
+  };
 }
 
-function computeDayLevel(day: ActivityDay): ActivityLevel {
-  const commitCount = day.commits.reduce((acc, c) => acc + c.count, 0);
-  const score =
-    commitCount +
-    day.leetcode.length * 3 +
-    day.til.length * 2 +
-    (day.linkedNotes?.length ?? 0) * 3;
-
-  if (score <= 0) return 0;
-  if (score <= 2) return 1;
-  if (score <= 5) return 2;
-  if (score <= 9) return 3;
-  return 4;
+function parseLeetCodeStats(raw: unknown): LeetCodeLiveStats | undefined {
+  if (!isRecord(raw)) return undefined;
+  const username = asString(raw.username);
+  if (!username) return undefined;
+  return {
+    username,
+    totalSolved: asNonNegativeInt(raw.totalSolved, 0),
+    easy: asNonNegativeInt(raw.easy, 0),
+    medium: asNonNegativeInt(raw.medium, 0),
+    hard: asNonNegativeInt(raw.hard, 0),
+  };
 }
 
-function recomputeSummary(
+export function recomputeActivitySummary(
   days: Record<string, ActivityDay>,
   rangeStart: string,
   rangeEnd: string
@@ -186,6 +216,9 @@ function recomputeSummary(
 
     if (isActive) {
       currentStreak += 1;
+    } else if (i === orderedDates.length - 1) {
+      // Allow today to have 0 activity yet without breaking yesterday's active streak
+      continue;
     } else {
       break;
     }
@@ -201,11 +234,12 @@ function recomputeSummary(
   };
 }
 
-export async function getActivityDataset(): Promise<ActivityDataset> {
+export async function readActivityJsonRaw(): Promise<ActivityDataset> {
   const fallback: ActivityDataset = {
     generatedAt: "2026-11-24T00:00:00.000Z",
     rangeStart: "2025-11-25",
     rangeEnd: "2026-11-24",
+    isSeed: true,
     summary: {
       activeDays: 0,
       currentStreak: 0,
@@ -217,12 +251,23 @@ export async function getActivityDataset(): Promise<ActivityDataset> {
     days: {},
   };
 
-  let rawJson: unknown;
+  let rawJson: unknown = null;
   try {
-    const fileContents = await fs.readFile(ACTIVITY_JSON_PATH, "utf-8");
+    const fileContents = await fs.readFile(
+      path.join(process.cwd(), "data", "activity.json"),
+      "utf-8"
+    );
     rawJson = JSON.parse(fileContents) as unknown;
   } catch {
-    return fallback;
+    try {
+      const fallbackContents = await fs.readFile(
+        path.join(process.cwd(), "public", "data", "activity.json"),
+        "utf-8"
+      );
+      rawJson = JSON.parse(fallbackContents) as unknown;
+    } catch {
+      rawJson = null;
+    }
   }
 
   if (!isRecord(rawJson)) {
@@ -232,6 +277,12 @@ export async function getActivityDataset(): Promise<ActivityDataset> {
   const rangeStart = asString(rawJson.rangeStart, fallback.rangeStart);
   const rangeEnd = asString(rawJson.rangeEnd, fallback.rangeEnd);
   const generatedAt = asString(rawJson.generatedAt, fallback.generatedAt);
+  const githubStats = parseGitHubStats(rawJson.githubStats);
+  const leetcodeStats = parseLeetCodeStats(rawJson.leetcodeStats);
+  const isSeed =
+    typeof rawJson.isSeed === "boolean"
+      ? rawJson.isSeed
+      : !githubStats && !leetcodeStats;
 
   const days: Record<string, ActivityDay> = {};
   if (isRecord(rawJson.days)) {
@@ -252,8 +303,22 @@ export async function getActivityDataset(): Promise<ActivityDataset> {
     }
   }
 
-  // Automatically merge matching-date entries from content/garden/
+  return {
+    generatedAt,
+    rangeStart,
+    rangeEnd,
+    isSeed,
+    ...(githubStats ? { githubStats } : {}),
+    ...(leetcodeStats ? { leetcodeStats } : {}),
+    summary: recomputeActivitySummary(days, rangeStart, rangeEnd),
+    days,
+  };
+}
+
+export async function mergeGardenIntoDataset(dataset: ActivityDataset): Promise<ActivityDataset> {
+  const days = { ...dataset.days };
   const gardenEntries = await getAllGardenEntries();
+
   for (const entry of gardenEntries) {
     const dateKey = entry.frontmatter.date;
     if (!parseIsoDateParts(dateKey)) continue;
@@ -276,7 +341,7 @@ export async function getActivityDataset(): Promise<ActivityDataset> {
       };
       updatedDay.level = maxActivityLevel(updatedDay.level, computeDayLevel(updatedDay));
       days[dateKey] = updatedDay;
-    } else if (dateKey >= rangeStart && dateKey <= rangeEnd) {
+    } else if (dateKey >= dataset.rangeStart && dateKey <= dataset.rangeEnd) {
       const createdDay: ActivityDay = {
         date: dateKey,
         level: 2,
@@ -292,10 +357,40 @@ export async function getActivityDataset(): Promise<ActivityDataset> {
   }
 
   return {
-    generatedAt,
-    rangeStart,
-    rangeEnd,
-    summary: recomputeSummary(days, rangeStart, rangeEnd),
+    ...dataset,
+    summary: recomputeActivitySummary(days, dataset.rangeStart, dataset.rangeEnd),
     days,
   };
+}
+
+export async function getActivityDataset(): Promise<ActivityDataset> {
+  "use cache";
+  cacheTag("activity");
+  cacheLife("minutes");
+
+  let dataset = await readActivityJsonRaw();
+  const storedProfile = await readStoredProfileRaw();
+  const hasLiveHandles = Boolean(
+    storedProfile.identity.handles.githubUsername ||
+      storedProfile.identity.handles.leetcodeUsername
+  );
+
+  if (hasLiveHandles) {
+    const parsedTime = Date.parse(dataset.generatedAt);
+    const isStale = Number.isNaN(parsedTime) || Date.now() - parsedTime > 15 * 60 * 1000;
+
+    if (dataset.isSeed || isStale) {
+      try {
+        const { syncLiveActivity } = await import("@/lib/live-sync");
+        const result = await syncLiveActivity({
+          resetSeed: Boolean(dataset.isSeed),
+        });
+        dataset = result.dataset;
+      } catch {
+        // Keep cached/stored snapshot if live sync fails
+      }
+    }
+  }
+
+  return mergeGardenIntoDataset(dataset);
 }

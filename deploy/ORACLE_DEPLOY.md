@@ -24,9 +24,27 @@ Deploy the standalone Next.js portfolio behind Caddy on an Ubuntu VM (ARM64 Ampe
 
 ---
 
-## 2. Initial Setup & Launch
+## 2. Configure Live Sync & Admin Studio (`.env`)
 
-Ensure Docker Engine and Docker Compose plugin are installed on the Ubuntu host, then clone and boot the stack:
+Copy `.env.example` to `.env` on the server so Docker Compose injects your admin password and real handles:
+
+```bash
+cp .env.example .env
+nano .env
+```
+
+Set at minimum:
+- `ADMIN_PASSWORD` — strong passphrase to unlock `/admin`
+- `GITHUB_USERNAME` — your real GitHub username
+- `LEETCODE_USERNAME` — your real LeetCode username
+- `GITHUB_TOKEN` *(recommended)* — read-only PAT (`read:user`) for full 365-day contribution history
+- `GITHUB_WEBHOOK_SECRET` *(optional)* — secret for instant push updates via `/api/webhooks/github`
+
+---
+
+## 3. Initial Setup & Launch
+
+Ensure Docker Engine and Docker Compose plugin are installed on the Ubuntu host, then boot the stack:
 
 ```bash
 git clone <your-repo-url> ~/Software-Portfolio
@@ -38,20 +56,20 @@ export NEXT_PUBLIC_COMMIT_SHA=$(git rev-parse --short HEAD)
 docker compose up -d --build
 ```
 
-Verify container health and the live `/api/health` endpoint locally on the server:
+Verify container health and `/api/health`:
 
 ```bash
 docker compose ps
 curl -s http://127.0.0.1:3000/api/health
 ```
 
-Expected response includes `"status":"operational"` and HTTP `200`.
+Then open `https://your-domain/admin`, unlock with `ADMIN_PASSWORD`, and click **Wipe Seed & Sync Fresh** in the **Live Sync** tab to replace starter seed data with your real GitHub and LeetCode activity. All blogs published in `/admin` and synced data persist inside `portfolio_content` and `portfolio_data` Docker volumes across redeploys.
 
 ---
 
-## 3. Deploying Content or Code Updates
+## 4. Deploying Code Updates
 
-Whenever you push new MDX notes, activity sync commits, or application updates:
+Whenever you push code updates to Git:
 
 ```bash
 cd ~/Software-Portfolio
@@ -63,7 +81,7 @@ docker image prune -f
 
 ---
 
-## 4. Enabling Automatic HTTPS (Custom Domain)
+## 5. Enabling Automatic HTTPS (Custom Domain)
 
 1. Point an `A` (and optionally `AAAA`) DNS record for `yourdomain.dev` to your Oracle VM public IP.
 2. Edit `Caddyfile`: comment out the `:80` block and uncomment the `yourdomain.dev` block with your real domain name.
@@ -74,4 +92,3 @@ docker image prune -f
    ```
 
 Caddy automatically provisions and renews Let's Encrypt TLS certificates in the persistent `caddy_data` volume.
-

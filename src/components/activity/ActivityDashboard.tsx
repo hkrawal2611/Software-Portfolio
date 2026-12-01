@@ -52,7 +52,6 @@ export function ActivityDashboard({ dataset }: ActivityDashboardProps) {
 
   const handleFilterChange = (nextFilter: ActivityFilter) => {
     setFilter(nextFilter);
-    // If current selected date has no entries for the chosen filter, jump to the most recent matching date
     const currentDay = dataset.days[selectedDate];
     if (getFilteredLevel(currentDay, nextFilter) === 0) {
       for (let i = orderedDates.length - 1; i >= 0; i--) {
@@ -95,15 +94,15 @@ export function ActivityDashboard({ dataset }: ActivityDashboardProps) {
         {telemetryCards.map((card) => (
           <div
             key={card.label}
-            className="rounded-lg border border-zinc-800 bg-[#111113] p-4 space-y-1"
+            className="rounded-lg border border-hairline bg-surface p-4 space-y-1"
           >
-            <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
+            <div className="text-[11px] font-mono uppercase tracking-wider text-ink-muted">
               {card.label}
             </div>
-            <div className="text-xl sm:text-2xl font-mono font-semibold tabular-nums text-zinc-50">
+            <div className="text-xl sm:text-2xl font-mono font-semibold tabular-nums text-ink">
               {card.value}
             </div>
-            <div className="text-[11px] font-mono tabular-nums text-zinc-500">{card.sub}</div>
+            <div className="text-[11px] font-mono tabular-nums text-ink-muted">{card.sub}</div>
           </div>
         ))}
       </div>
@@ -111,7 +110,7 @@ export function ActivityDashboard({ dataset }: ActivityDashboardProps) {
       {/* Filter Pills + Window Meta */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div
-          className="inline-flex flex-wrap items-center p-1 rounded-lg border border-zinc-800 bg-[#111113] self-start"
+          className="inline-flex flex-wrap items-center p-1 rounded-lg border border-hairline bg-surface self-start"
           role="group"
           aria-label="Filter activity type"
         >
@@ -125,8 +124,8 @@ export function ActivityDashboard({ dataset }: ActivityDashboardProps) {
                 className={cn(
                   "px-3 py-1 text-xs font-mono rounded-md transition-colors",
                   active
-                    ? "bg-zinc-800 text-zinc-100 font-medium border border-zinc-700/60"
-                    : "text-zinc-400 hover:text-zinc-200 border border-transparent"
+                    ? "bg-surface-elevated text-ink font-medium border border-hairline-hover/80"
+                    : "text-ink-muted hover:text-ink border border-transparent"
                 )}
               >
                 {opt.label}
@@ -135,7 +134,7 @@ export function ActivityDashboard({ dataset }: ActivityDashboardProps) {
           })}
         </div>
 
-        <div className="text-xs font-mono tabular-nums text-zinc-500">
+        <div className="text-xs font-mono tabular-nums text-ink-muted">
           {dataset.rangeStart} &rarr; {dataset.rangeEnd}
         </div>
       </div>
@@ -155,4 +154,3 @@ export function ActivityDashboard({ dataset }: ActivityDashboardProps) {
     </div>
   );
 }
-

@@ -327,28 +327,28 @@ export function SqlTuner() {
 
   if (phase === "idle" || phase === "booting" || phase === "error") {
     return (
-      <div className="rounded-lg border border-zinc-800 bg-[#111113] p-8 flex flex-col items-center justify-center text-center space-y-5 min-h-[360px]">
-        <div className="p-3 rounded-lg border border-zinc-800 bg-zinc-950/70">
-          <Database className="w-5 h-5 text-emerald-500" />
+      <div className="rounded-lg border border-hairline bg-surface p-8 flex flex-col items-center justify-center text-center space-y-5 min-h-[360px]">
+        <div className="p-3 rounded-lg border border-hairline bg-surface-subtle">
+          <Database className="w-5 h-5 text-accent" />
         </div>
 
         <div className="space-y-2 max-w-lg">
-          <h3 className="text-base font-medium text-zinc-100">
+          <h3 className="text-base font-medium text-ink">
             In-Browser DuckDB-Wasm SQL Query Tuner
           </h3>
-          <p className="text-xs text-zinc-400 leading-relaxed">
+          <p className="text-xs text-ink-secondary leading-relaxed">
             Runs 100% inside your browser via WebAssembly with zero server calls. Booting loads
-            the engine lazily and seeds an in-memory <code className="font-mono text-zinc-200">events</code>{" "}
-            table with <span className="font-mono tabular-nums text-emerald-400">50,000</span> synthetic
+            the engine lazily and seeds an in-memory <code className="font-mono text-ink">events</code>{" "}
+            table with <span className="font-mono tabular-nums text-accent-text">50,000</span> synthetic
             telemetry rows.
           </p>
         </div>
 
         {phase === "booting" ? (
-          <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-md border border-zinc-800 bg-zinc-950 font-mono text-xs text-emerald-400">
+          <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-md border border-hairline bg-surface-subtle font-mono text-xs text-accent-text">
             <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-accent" />
             </span>
             <span>{bootMessage}</span>
           </div>
@@ -356,7 +356,7 @@ export function SqlTuner() {
           <button
             type="button"
             onClick={() => void bootEngine()}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-emerald-800/70 bg-emerald-950/40 hover:bg-emerald-950/60 hover:border-emerald-600/80 text-xs font-mono text-emerald-300 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-accent-border bg-accent-surface hover:border-accent text-xs font-mono text-accent-text transition-colors"
           >
             <Terminal className="w-3.5 h-3.5" />
             <span>Boot DuckDB-Wasm Engine</span>
@@ -364,7 +364,7 @@ export function SqlTuner() {
         )}
 
         {phase === "error" && errorMessage && (
-          <div className="flex items-center gap-2 text-xs font-mono text-red-400 bg-red-950/20 border border-[#EF4444]/40 px-3 py-2 rounded-md max-w-lg">
+          <div className="flex items-center gap-2 text-xs font-mono text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/20 border border-[#EF4444]/40 px-3 py-2 rounded-md max-w-lg">
             <AlertCircle className="w-3.5 h-3.5 shrink-0" />
             <span>{errorMessage}</span>
           </div>
@@ -376,15 +376,15 @@ export function SqlTuner() {
   return (
     <div className="space-y-4">
       {/* Engine Status + Presets */}
-      <div className="rounded-lg border border-zinc-800 bg-[#111113] p-4 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-800/80 pb-3">
-          <div className="flex items-center gap-2 text-xs font-mono text-zinc-300">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+      <div className="rounded-lg border border-hairline bg-surface p-4 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-hairline/80 pb-3">
+          <div className="flex items-center gap-2 text-xs font-mono text-ink">
+            <span className="h-2 w-2 rounded-full bg-accent" />
             <span>DuckDB-Wasm Ready</span>
-            <span className="text-zinc-600">&bull;</span>
-            <span className="text-zinc-500 tabular-nums">events (50,000 rows)</span>
+            <span className="text-hairline-hover">&bull;</span>
+            <span className="text-ink-muted tabular-nums">events (50,000 rows)</span>
           </div>
-          <span className="text-[11px] font-mono text-zinc-500">
+          <span className="text-[11px] font-mono text-ink-muted">
             Schema: event_id, tenant_id, service, status_code, latency_ms, created_at
           </span>
         </div>
@@ -401,12 +401,12 @@ export function SqlTuner() {
                 className={cn(
                   "text-left p-3 rounded-md border transition-colors space-y-1",
                   active
-                    ? "border-emerald-800/70 bg-emerald-950/20 text-zinc-100"
-                    : "border-zinc-800 bg-zinc-950/50 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+                    ? "border-accent-border bg-accent-surface text-ink"
+                    : "border-hairline bg-surface-subtle text-ink-secondary hover:border-hairline-hover hover:text-ink"
                 )}
               >
                 <div className="text-xs font-mono font-medium">{preset.label}</div>
-                <div className="text-[11px] text-zinc-500 leading-snug">{preset.subtitle}</div>
+                <div className="text-[11px] text-ink-muted leading-snug">{preset.subtitle}</div>
               </button>
             );
           })}
@@ -415,7 +415,7 @@ export function SqlTuner() {
         {/* Variant Switcher + Note */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
           <div
-            className="inline-flex items-center p-1 rounded-md border border-zinc-800 bg-zinc-950/70 self-start"
+            className="inline-flex items-center p-1 rounded-md border border-hairline bg-surface-subtle self-start"
             role="group"
             aria-label="Query variant"
           >
@@ -425,8 +425,8 @@ export function SqlTuner() {
               className={cn(
                 "px-3 py-1 text-xs font-mono rounded transition-colors",
                 variant === "naive"
-                  ? "bg-zinc-800 text-zinc-100 font-medium"
-                  : "text-zinc-500 hover:text-zinc-300"
+                  ? "bg-surface-elevated text-ink font-medium border border-hairline-hover/80"
+                  : "text-ink-muted hover:text-ink"
               )}
             >
               Naive
@@ -437,27 +437,27 @@ export function SqlTuner() {
               className={cn(
                 "px-3 py-1 text-xs font-mono rounded transition-colors",
                 variant === "optimized"
-                  ? "bg-emerald-950/50 text-emerald-300 border border-emerald-800/60 font-medium"
-                  : "text-zinc-500 hover:text-zinc-300"
+                  ? "bg-accent-surface text-accent-text border border-accent-border font-medium"
+                  : "text-ink-muted hover:text-ink"
               )}
             >
               Optimized
             </button>
           </div>
 
-          <p className="text-xs text-zinc-400 leading-relaxed flex-1 sm:text-right">
+          <p className="text-xs text-ink-secondary leading-relaxed flex-1 sm:text-right">
             {activePreset.note}
           </p>
         </div>
       </div>
 
       {/* SQL Editor */}
-      <div className="rounded-lg border border-zinc-800 bg-[#111113] overflow-hidden">
-        <div className="px-4 py-2.5 border-b border-zinc-800/80 bg-zinc-950/60 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-mono text-zinc-400">
-            <FileCode2 className="w-3.5 h-3.5 text-emerald-500" />
+      <div className="rounded-lg border border-hairline bg-surface overflow-hidden">
+        <div className="px-4 py-2.5 border-b border-hairline/80 bg-surface-subtle flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs font-mono text-ink-muted">
+            <FileCode2 className="w-3.5 h-3.5 text-accent" />
             <span>query.sql</span>
-            <span className="text-zinc-600 text-[11px] hidden sm:inline">
+            <span className="text-ink-muted text-[11px] hidden sm:inline">
               (Tab indents &bull; Cmd/Ctrl+Enter runs)
             </span>
           </div>
@@ -469,8 +469,8 @@ export function SqlTuner() {
               className={cn(
                 "px-2.5 py-1 rounded border font-mono text-[11px] transition-colors",
                 showExplain
-                  ? "border-zinc-700 bg-zinc-800 text-zinc-200"
-                  : "border-zinc-800 bg-zinc-950 text-zinc-500 hover:text-zinc-300"
+                  ? "border-hairline-hover bg-surface-elevated text-ink"
+                  : "border-hairline bg-surface text-ink-muted hover:text-ink"
               )}
             >
               Explain Plan: {showExplain ? "ON" : "OFF"}
@@ -480,7 +480,7 @@ export function SqlTuner() {
               type="button"
               onClick={() => void runSql()}
               disabled={isRunning}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded border border-emerald-800/70 bg-emerald-950/40 hover:bg-emerald-950/70 font-mono text-xs text-emerald-300 transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded border border-accent-border bg-accent-surface hover:border-accent font-mono text-xs text-accent-text transition-colors disabled:opacity-50"
             >
               <Play className="w-3 h-3" />
               <span>{isRunning ? "Running..." : "Run Query"}</span>
@@ -495,13 +495,13 @@ export function SqlTuner() {
           rows={9}
           spellCheck={false}
           aria-label="SQL query editor"
-          className="w-full bg-[#09090B] p-4 font-mono text-xs text-zinc-200 leading-relaxed focus:outline-none resize-y"
+          className="w-full bg-canvas p-4 font-mono text-xs text-ink leading-relaxed focus:outline-none resize-y"
         />
       </div>
 
       {/* Error Box */}
       {errorMessage && (
-        <div className="rounded-lg border border-[#EF4444]/50 bg-red-950/20 p-4 flex items-start gap-2.5 text-xs font-mono text-red-400">
+        <div className="rounded-lg border border-[#EF4444]/50 bg-red-50 dark:bg-red-950/20 p-4 flex items-start gap-2.5 text-xs font-mono text-red-600 dark:text-red-400">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{errorMessage}</span>
         </div>
@@ -511,67 +511,67 @@ export function SqlTuner() {
       {result && (
         <div className="space-y-4">
           <div className="grid grid-cols-3 gap-3">
-            <div className="rounded-lg border border-zinc-800 bg-[#111113] p-3.5">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
+            <div className="rounded-lg border border-hairline bg-surface p-3.5">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-ink-muted">
                 Execution Time
               </div>
-              <div className="text-lg font-mono font-semibold tabular-nums text-emerald-400">
+              <div className="text-lg font-mono font-semibold tabular-nums text-accent-text">
                 {result.elapsedMs.toFixed(2)} ms
               </div>
             </div>
-            <div className="rounded-lg border border-zinc-800 bg-[#111113] p-3.5">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
+            <div className="rounded-lg border border-hairline bg-surface p-3.5">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-ink-muted">
                 Rows Returned
               </div>
-              <div className="text-lg font-mono font-semibold tabular-nums text-zinc-100">
+              <div className="text-lg font-mono font-semibold tabular-nums text-ink">
                 {result.totalRows.toLocaleString()}
               </div>
             </div>
-            <div className="rounded-lg border border-zinc-800 bg-[#111113] p-3.5">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
+            <div className="rounded-lg border border-hairline bg-surface p-3.5">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-ink-muted">
                 Table Volume
               </div>
-              <div className="text-lg font-mono font-semibold tabular-nums text-zinc-300">
+              <div className="text-lg font-mono font-semibold tabular-nums text-ink-secondary">
                 50,000 rows
               </div>
             </div>
           </div>
 
           {/* Results Table */}
-          <div className="rounded-lg border border-zinc-800 bg-[#111113] overflow-hidden">
-            <div className="px-4 py-2.5 border-b border-zinc-800/80 flex items-center justify-between text-xs font-mono text-zinc-400">
+          <div className="rounded-lg border border-hairline bg-surface overflow-hidden">
+            <div className="px-4 py-2.5 border-b border-hairline/80 flex items-center justify-between text-xs font-mono text-ink-secondary">
               <span>Query Output</span>
-              <span className="tabular-nums text-zinc-500">
+              <span className="tabular-nums text-ink-muted">
                 Showing {result.rows.length} of {result.totalRows} rows (capped at 50)
               </span>
             </div>
 
             {result.rows.length === 0 ? (
-              <div className="p-6 text-center text-xs font-mono text-zinc-500">
+              <div className="p-6 text-center text-xs font-mono text-ink-muted">
                 Query returned 0 rows.
               </div>
             ) : (
               <div className="overflow-x-auto max-h-[340px]">
                 <table className="w-full text-left border-collapse font-mono text-xs">
-                  <thead className="sticky top-0 bg-[#111113] border-b border-zinc-800">
+                  <thead className="sticky top-0 bg-surface border-b border-hairline">
                     <tr>
                       {result.columns.map((col) => (
                         <th
                           key={col}
-                          className="px-3.5 py-2 font-medium text-zinc-300 whitespace-nowrap"
+                          className="px-3.5 py-2 font-medium text-ink whitespace-nowrap"
                         >
                           {col}
                         </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-800/60">
+                  <tbody className="divide-y divide-hairline/60">
                     {result.rows.map((row, rIdx) => (
-                      <tr key={rIdx} className="hover:bg-zinc-900/40">
+                      <tr key={rIdx} className="hover:bg-surface-elevated/40">
                         {result.columns.map((col) => (
                           <td
                             key={col}
-                            className="px-3.5 py-2 text-zinc-400 tabular-nums whitespace-nowrap"
+                            className="px-3.5 py-2 text-ink-secondary tabular-nums whitespace-nowrap"
                           >
                             {row[col]}
                           </td>
@@ -586,11 +586,11 @@ export function SqlTuner() {
 
           {/* Explain Plan Output */}
           {showExplain && result.explainText && (
-            <div className="rounded-lg border border-zinc-800 bg-[#111113] overflow-hidden">
-              <div className="px-4 py-2 border-b border-zinc-800/80 text-xs font-mono text-zinc-400">
+            <div className="rounded-lg border border-hairline bg-surface overflow-hidden">
+              <div className="px-4 py-2 border-b border-hairline/80 text-xs font-mono text-ink-secondary">
                 EXPLAIN Physical Plan
               </div>
-              <pre className="p-4 bg-[#09090B] font-mono text-[11px] text-zinc-300 overflow-x-auto leading-relaxed whitespace-pre">
+              <pre className="p-4 bg-canvas font-mono text-[11px] text-ink-secondary overflow-x-auto leading-relaxed whitespace-pre">
                 {result.explainText}
               </pre>
             </div>
